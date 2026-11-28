@@ -100,3 +100,23 @@ def test_approval_over_http_is_bound_to_the_payload_hash():
 
 def test_studies_endpoint_lists_the_registry():
     assert client_as("viewer@gridlens.local").get("/api/studies").json() == []
+
+
+def test_cookie_is_http_only_and_strict():
+    c = TestClient(app)
+    r = c.post("/api/auth/login", json={"email": "viewer@gridlens.local"}, headers=H)
+    cookie = r.headers["set-cookie"].lower()
+    assert "httponly" in cookie and "samesite=strict" in cookie
+
+
+def test_startup_states_that_demo_sign_in_is_local_only(caplog):
+    caplog.set_level("WARNING", logger="gridlens")
+    with TestClient(app):
+        pass
+    assert "demo sign-in: local use only" in caplog.text
+
+
+def test_bad_request_bodies_are_422_not_500():
+    op = client_as("operator@gridlens.local")
+    assert op.post("/api/requests", json={**SCHEDULE, "kind": "magic"}, headers=H).status_code == 422
+    assert op.post("/api/requests", json={**SCHEDULE, "reason": ""}, headers=H).status_code == 422

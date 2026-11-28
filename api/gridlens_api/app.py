@@ -5,6 +5,8 @@ sessions are added once the energy core (Plans 2 and 3) exists.
 """
 from __future__ import annotations
 
+import logging
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -12,7 +14,16 @@ from pydantic import BaseModel, Field
 
 from . import approvals, auth, studies
 
-app = FastAPI(title="GridLens", version="0.1.0")
+log = logging.getLogger("gridlens")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    log.warning("demo sign-in: local use only (no passwords; three demo roles from config/users.yaml)")
+    yield
+
+
+app = FastAPI(title="GridLens", version="0.1.0", lifespan=lifespan)
 read = auth.need("read")
 
 
