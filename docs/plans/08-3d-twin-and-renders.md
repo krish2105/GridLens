@@ -19,8 +19,8 @@ replacement.
 **Requires:** Plan 4 Tasks 2–7 (runs, live stream, API, web app); Plan 6 Task 4 for alarm markers (Task 5 here).
 **Evidence:** the research report "R3F 3D and 4D for GridLens" (29 Nov 2026), shared with the team; its sources are
 cited there.
-**Owners:** Harsh Verma (Tasks 1–6: scene, twin, tests), Gagandeep (Tasks 7–9: hero, stills, video). Karan places the
-stills in the deck and report. Krishna reviews.
+**Owner:** Krishna Mathur (all tasks; since 29 Nov 2026 Krishna owns all UI and 3D). Second reviewer: Harsh Verma.
+Gagandeep writes the landing copy and the pitch-video script; Karan places the stills in the deck and report.
 **Build model (v3):** core code built task by task with tests first; each task's owner reviews and approves its pull
 request, runs it and writes `docs/owners/p8-t<task>.md`.
 
@@ -70,7 +70,7 @@ request, runs it and writes `docs/owners/p8-t<task>.md`.
 
 ---
 
-### Task 1: 3D packages, site plan and camera poses (owner Harsh)
+### Task 1: 3D packages, site plan and camera poses (owner Krishna)
 
 **Files:**
 - Create: `apps/web/scene/types.ts`, `apps/web/scene/siteplan.json`, `apps/web/scene/shots.json`,
@@ -219,7 +219,7 @@ export type StepPayload = { k: number; record: StepRecord; explanation: string[]
 
 ---
 
-### Task 2: Step → visual state (owner Harsh)
+### Task 2: Step → visual state (owner Krishna)
 
 **Files:**
 - Create: `apps/web/scene/encodings.ts`
@@ -346,7 +346,7 @@ export function encode(r: StepRecord, opts: { peakKw: number; tenantIds: string[
 
 ---
 
-### Task 3: Playhead, interpolation and the live rule (owner Harsh)
+### Task 3: Playhead, interpolation and the live rule (owner Krishna)
 
 **Files:**
 - Create: `apps/web/scene/playhead.ts`
@@ -473,7 +473,7 @@ scrubber, charts and heads-up display subscribe through `usePlayhead`.
 
 ---
 
-### Task 4: The park scene and its safe loader (owner Harsh)
+### Task 4: The park scene and its safe loader (owner Krishna)
 
 **Files:**
 - Create: `apps/web/scene/park-scene.tsx`, `apps/web/scene/park-canvas.tsx`, `apps/web/scene/scene-loader.tsx`
@@ -649,7 +649,7 @@ locally. In the operator register it renders no post-processing.
 
 ---
 
-### Task 5: The Spatial view: replay, live, presets and accessibility (owner Harsh)
+### Task 5: The Spatial view: replay, live, presets and accessibility (owner Krishna)
 
 **Files:**
 - Create: `apps/web/components/spatial-view.tsx`, `apps/web/e2e/spatial.spec.ts`
@@ -719,7 +719,7 @@ test("without WebGL the 2D view is shown", async ({ browser }) => {
 
 ---
 
-### Task 6: Stable screenshot tests and the performance pass (owner Harsh)
+### Task 6: Stable screenshot tests and the performance pass (owner Krishna)
 
 **Files:**
 - Modify: `apps/web/playwright.config.ts`, `.github/workflows/ci.yml` (web job)
@@ -752,7 +752,7 @@ test("a frozen blackout step looks the same every time", async ({ page }) => {
 
 ---
 
-### Task 7: The landing-page hero in 3D (owner Gagandeep)
+### Task 7: The landing-page hero in 3D (owner Krishna)
 
 **Files:**
 - Create: `apps/web/app/welcome/hero-3d.tsx`, `apps/web/public/3d/hero-run.json`, `apps/web/public/3d/hero-poster.webp`
@@ -794,7 +794,7 @@ test("the hero shows the poster first and keeps the headline readable", async ({
 
 ---
 
-### Task 8: Stills for the deck and report, offline assets and credits (owner Gagandeep)
+### Task 8: Stills for the deck and report, offline assets and credits (owner Krishna)
 
 **Files:**
 - Create: `apps/web/app/render/still/page.tsx`, `apps/web/public/3d/CREDITS.md`, `apps/web/public/3d/hdri/`,
@@ -839,7 +839,7 @@ test("the still route renders A4 landscape at 300 dpi with a transparent backgro
 
 ---
 
-### Task 9: The pitch-video shots (owner Gagandeep)
+### Task 9: The pitch-video shots (owner Krishna)
 
 **Files:**
 - Create: `video/` (Remotion project), `video/src/ParkShots.tsx`, `video/src/shots.ts`
