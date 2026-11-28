@@ -1,0 +1,4 @@
+# Local demo accounts only (no passwords). A real deployment would use the company's single sign-on.
+- {email: viewer@gridlens.local, name: Viewer, role: viewer}
+- {email: operator@gridlens.local, name: Operator, role: operator}
+- {email: approver@gridlens.local, name: Approver, role: approver}
