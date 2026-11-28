@@ -9,6 +9,8 @@ import yaml
 from fastapi import HTTPException, Request
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
+from . import store
+
 ROOT = Path(__file__).resolve().parents[2]
 COOKIE = "gridlens_session"
 MAX_AGE_S = 8 * 3600
@@ -28,6 +30,8 @@ def login(email: str) -> str:
     match = next((u for u in users() if u["email"] == email), None)
     if match is None:
         raise PermissionError("unknown demo account")
+    with store.session() as con:
+        store.ensure_demo(con, users())
     return _serializer().dumps({"email": match["email"], "role": match["role"], "name": match["name"]})
 
 
@@ -52,5 +56,9 @@ def need(operation: str):
         user = current_user(request)
         if operation not in ROLES.get(user["role"], set()):
             raise HTTPException(403, f"{user['role']} may not {operation}")
-        return user
+        with store.session() as con:
+            ws = store.workspace_of(con, user["email"])
+        if ws is None:
+            raise HTTPException(401, "no workspace for this account; sign in again")
+        return {**user, "workspace": ws}
     return dependency

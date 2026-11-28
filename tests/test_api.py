@@ -120,3 +120,16 @@ def test_bad_request_bodies_are_422_not_500():
     op = client_as("operator@gridlens.local")
     assert op.post("/api/requests", json={**SCHEDULE, "kind": "magic"}, headers=H).status_code == 422
     assert op.post("/api/requests", json={**SCHEDULE, "reason": ""}, headers=H).status_code == 422
+
+
+def test_workspace_and_audit_endpoints():
+    viewer, op, ap = (client_as(f"{r}@gridlens.local") for r in ("viewer", "operator", "approver"))
+    assert viewer.get("/api/workspaces/me").json() == {"id": "demo", "name": "Demo park", "role": "viewer"}
+    assert viewer.get("/api/audit").status_code == 403
+    req = op.post("/api/requests", json=SCHEDULE, headers=H).json()
+    ap.post(f"/api/requests/{req['id']}/approve", json={"payload_hash": req["payload_hash"]}, headers=H)
+    body = ap.get("/api/audit").json()
+    assert body["verified"] is True
+    assert [(e["actor"], e["action"]) for e in body["entries"]] == [
+        ("operator@gridlens.local", "request.created"), ("approver@gridlens.local", "request.approved")]
+    assert viewer.get("/api/runs").json() == []
