@@ -9,7 +9,8 @@
 **Tech Stack:** Python 3.12, NumPy, pandas, Gymnasium, pvlib, LightGBM, PyYAML, httpx, pytest.
 
 **Spec:** `docs/spec/gridlens-design.md` §4–§6.4. **Requires:** Plan 1 (repository setup).
-**Owners:** Atharva Soundankar (Tasks 1–3, 11, 12), Yash Petkar (Tasks 4–9), Advait Dalvi (Task 10), Gagandeep (Task 13).
+**Owners:** Atharva Soundankar (Tasks 1–3, 11, 12, 14), Yash Petkar (Tasks 4–9), Advait Dalvi (Task 10), Gagandeep (Task 13).
+**Build model (v3):** core code, built task by task with tests first; each task's owner reviews and approves its pull request, runs it and writes `docs/owners/p2-t<task>.md` (150 words: what it does, how it is tested, one known limitation).
 
 ## Global Constraints
 
@@ -2992,6 +2993,74 @@ git commit -m "Add baseline comparison script on real data; mark Plan 2 done"
 ```
 
 ---
+
+### Task 14: 2026 KEPCO time-of-use tariff scenario (v3; owner Atharva)
+
+KEPCO reformed industrial time-of-use pricing from 16 April 2026: lower maximum-load prices (−16.9 KRW/kWh in summer
+and winter, −13.2 in spring and autumn), higher light-load prices (+5.1 KRW/kWh) and light load from 22:00 to 08:00 in
+spring, summer and autumn. The test data are from 2018, so the 2026 structure is a *scenario* applied to the 2018 load,
+used by study SA1.
+
+**Files:** create `config/tariffs/kr_industrial_b_2026.yaml`; modify `sim/gridlens_sim/config.py`; test
+`tests/test_config.py` (append).
+
+**Interfaces:** `load_site(site_id, p_peak_kw, config_dir=CONFIG_DIR, tariff_id=None)` — `tariff_id` overrides the
+site file's tariff; `Tariff.retrieved` (date string or `None`) and `Tariff.assumed`.
+
+- [ ] **Step 1: Failing tests**
+```python
+def test_2026_tariff_moves_light_hours_and_lowers_the_peak():
+    t18 = load_tariff(CONFIG_DIR / "tariffs" / "kr_industrial_b_2018.yaml")
+    t26 = load_tariff(CONFIG_DIR / "tariffs" / "kr_industrial_b_2026.yaml")
+    noon_may, ten_pm_may = pd.Timestamp("2018-05-15 13:00"), pd.Timestamp("2018-05-15 22:00")
+    assert t26.band_at(ten_pm_may) == "light" and t18.band_at(ten_pm_may) != "light"
+    assert t26.price_at(noon_may) < t18.price_at(noon_may)
+    assert t26.assumed and t26.retrieved is None or isinstance(t26.retrieved, str)
+
+
+def test_site_tariff_override():
+    site = load_site("kr_gwangyang", 1000.0, tariff_id="kr_industrial_b_2026")
+    assert site.tariff.id == "kr_industrial_b_2026"
+```
+- [ ] **Step 2: Write the tariff file** — start from the 2018 planning values with the published 2026 changes applied,
+  `assumed: true`, then replace the prices with KEPCO's official 2026 table and set `assumed: false` and `retrieved:`.
+```yaml
+id: kr_industrial_b_2026
+currency: KRW
+source: >-
+  KEPCO Industrial (B), high voltage A, time-of-use reform in force from 16 April 2026 (light load 22:00-08:00 in
+  spring, summer and autumn; maximum-load prices cut by 16.9 KRW/kWh in summer and winter and 13.2 in spring and
+  autumn; light-load prices raised by 5.1). Prices below are the 2018 planning values with those changes applied, NOT
+  KEPCO's table; replace them from KEPCO and set assumed to false. Winter band hours are assumed unchanged.
+assumed: true
+retrieved: null
+export_price: 90.0
+demand_charge_per_kw_month: 8320.0
+seasons:
+  - name: summer
+    months: [6, 7, 8]
+    prices: {light: 61.2, mid: 109.0, peak: 174.2}
+    hours:
+      light: [22, 23, 0, 1, 2, 3, 4, 5, 6, 7]
+      mid: [8, 9, 12, 17, 18, 19, 20, 21]
+      peak: [10, 11, 13, 14, 15, 16]
+  - name: spring_autumn
+    months: [3, 4, 5, 9, 10]
+    prices: {light: 61.2, mid: 78.6, peak: 96.1}
+    hours:
+      light: [22, 23, 0, 1, 2, 3, 4, 5, 6, 7]
+      mid: [8, 9, 12, 17, 18, 19, 20, 21]
+      peak: [10, 11, 13, 14, 15, 16]
+  - name: winter
+    months: [11, 12, 1, 2]
+    prices: {light: 68.2, mid: 109.2, peak: 149.8}
+    hours:
+      light: [23, 0, 1, 2, 3, 4, 5, 6, 7, 8]
+      mid: [9, 12, 13, 14, 15, 16, 20, 21]
+      peak: [10, 11, 17, 18, 19, 22]
+```
+- [ ] **Step 3: Implement** the `tariff_id` override and the two new `Tariff` fields; run tests; commit
+  `git commit -m "Add the 2026 KEPCO time-of-use tariff scenario"`.
 
 ## Done when
 

@@ -9,7 +9,8 @@
 **Tech Stack:** OR-Tools (GLOP, SCIP), stable-baselines3 + PyTorch (training only), NumPy, Gymnasium, pytest.
 
 **Spec:** `docs/spec/gridlens-design.md` §4.4, §5.4–§5.5, §6, §9.2. **Requires:** Plans 1 and 2 merged.
-**Owners:** Yash Petkar (Tasks 1–3, 11), Advait Dalvi (Tasks 4–6, 12, 15), Atharva Soundankar (Tasks 7, 13), Harsh Verma (Tasks 8–10, 14).
+**Owners:** Yash Petkar (Tasks 1–3, 11, 16, 17), Advait Dalvi (Tasks 4–6, 12, 15), Atharva Soundankar (Tasks 7, 13), Harsh Verma (Tasks 8–10, 14).
+**Build model (v3):** core code, built task by task with tests first; each task's owner reviews and approves its pull request, runs it and writes `docs/owners/p3-t<task>.md` (150 words: what it does, how it is tested, one known limitation).
 
 ## Global Constraints
 
@@ -2525,6 +2526,40 @@ git commit -m "Add controller and scheduler comparison (baselines, deterministic
 ```
 
 ---
+
+### Task 16: Electric fleet charging (v3, plant logistics; owner Yash)
+
+**Files:** create `sim/gridlens_sim/fleet.py`; modify `sim/gridlens_sim/env.py`, `optimisation/gridlens_opt/job_scheduler.py`,
+`control/gridlens_control/scheduling.py`, `control/gridlens_control/runner.py`; test `tests/test_fleet.py`.
+
+**Interfaces:**
+- `Vehicle(id, kind, battery_kwh, charger_kw, arrive, depart, soc_arrive, soc_target)` with `need_kwh`;
+  `generate_fleet(seed, n_forklifts=12, n_trucks=4) -> tuple[Vehicle, ...]` (forklifts 30 kWh, 6 kW, arriving at the
+  end of each 8-hour shift and leaving at the next start; trucks 300 kWh, 50 kW, 18:00 → 06:00; arrival SoC drawn from
+  0.2–0.5, target 0.9); `uncontrolled_plan(fleet, steps=96) -> ndarray (steps, n)`; `validate_plan(fleet, plan)`.
+- Joint MILP gains continuous charging variables `c[v, t] ∈ [0, charger_kw]` inside each vehicle's window with
+  `Σ c · DT_H · η = need_kwh` (soft, penalised at the value of lost load); `make_schedule(..., fleet=None)` returns
+  `{"jobs": ..., "fleet": plan}`.
+- `MicrogridEnv.reset(options={"fleet": ..., "fleet_plan": ...})`; fleet power is added to load; when islanded the
+  safety layer curtails fleet charging **before** any tenant shedding and logs it; `StepRecord.fleet_kw`,
+  `fleet_curtailed_kw`; KPIs `fleet_kwh`, `fleet_unmet_kwh` (energy missing at departure).
+
+- [ ] **Step 1: Failing tests**: the uncontrolled plan meets every vehicle's need by departure on a grid-connected day
+  and never exceeds a charger rating; the MILP plan meets the same needs, respects windows and lowers `plan_cost`
+  versus uncontrolled on a peak-priced day; during an island the record shows fleet curtailment before `shed_kw > 0`;
+  energy balance < 1e-6 kW with the fleet on.
+- [ ] **Step 2–3: Implement**; run tests; commit `git commit -m "Add electric fleet charging as preemptible jobs"`.
+
+### Task 17: Grid reconnection ramp (v3; owner Yash)
+
+**Files:** modify `sim/gridlens_sim/config.py` (`GridSpec.reconnect_ramp_kw`, default 0.2 × `P_peak` per step,
+assumed), `sim/gridlens_sim/dispatch.py` (`dispatch(..., import_cap_kw=None)`), `sim/gridlens_sim/env.py`; test
+`tests/test_reconnection.py`.
+
+- [ ] **Step 1: Failing tests**: in the steps after a blackout ends, grid import rises by at most `reconnect_ramp_kw`
+  per step and the gap is covered by battery or diesel (or logged as a correction); `StepRecord.reconnecting` is true
+  until import is unconstrained; no effect on days without an outage.
+- [ ] **Step 2–3: Implement**; run tests; commit `git commit -m "Limit grid import ramp after reconnection"`.
 
 ## Done when
 

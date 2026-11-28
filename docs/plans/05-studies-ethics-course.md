@@ -9,7 +9,9 @@
 **Tech Stack:** Python (NumPy, pandas, multiprocessing), the Plans 2–3 packages, Markdown documents rendered by the web app and exported to PDF/PPTX by the team.
 
 **Spec:** `docs/spec/gridlens-design.md` §7, §9, §12, §13. **Requires:** Plans 1–3 for Tasks 1–8; Plan 4 for the course pack's demo.
-**Owners:** Gagandeep (Tasks 1, 2, 5, 9), Atharva Soundankar (Tasks 3, 6), Yash Petkar (Task 4), Advait Dalvi (Tasks 7, 8), Harsh Verma (RL arms of Task 2).
+**Owners:** Gagandeep (Tasks 1, 2, 5, 9 lead, 13), Atharva Soundankar (Tasks 3, 6, 10), Yash Petkar (Tasks 4, 11), Advait Dalvi (Tasks 7, 8, 12), Harsh Verma (RL arms of Task 2), Karan (Task 9: deck design and assembly, limitations section, references, rehearsal timing — no code).
+**Build model (v3):** study scripts are built in the core with tests first; each study's owner runs it, checks the
+numbers, writes the headline and the report section, and defends it. Interpretation is the owner's own writing.
 
 ## Global Constraints
 
@@ -34,6 +36,11 @@
 | CY1 | What do spoofed irradiance/meter values cost, and how much does the plausibility guard recover? | `evaluations/cy1_cyber_study.py` |
 | DR1 | Which controllers earn demand-response credit at 10/20/30 % commitments? | `evaluations/dr1_demand_response_study.py` |
 | EJ1 | What does a diesel running-hour cap cost in unserved energy, and how much NOx/PM does it avoid? | `evaluations/ej1_diesel_cap_study.py` |
+| GF2 | Does the more accurate forecaster also give cheaper decisions? (MPC cost and regret per forecaster) | `evaluations/gf2_forecast_value.py` |
+| TP1 | Test protocol inspired by IEEE 2030.8: dispatch and transition tests, pass/fail per controller | `evaluations/tp1_test_protocol.py` |
+| SA1 | Sensitivity: 2018 vs 2026 tariff, PV and battery size, carbon price, value of lost load | `evaluations/sa1_sensitivity.py` |
+| UX1 | Usability of the operator screens (SUS, task success) — Plan 4 Task 9 | `evaluations/ux1_usability_study.py` |
+| CP1 | Copilot eval gate and red team — Plan 7 Task 5 | `evaluations/cp1_copilot_study.py` |
 | MB2 | Stretch, only after everything else: MB1 for the UAE what-if | `evaluations/mb_benchmark.py --site ae_industrial` |
 
 ---
@@ -808,7 +815,11 @@ jobs and schedules (`jobs_for_day(s, ds, seed * 7919 + ds)`, `make_schedule`), t
 held, worst voltage sag and sag violations, and paired-bootstrap comparisons `milp` vs `earliest` and `greedy` vs
 `earliest`. Write `MS1-<UTC>/metrics.json` and `config.json`.
 
-- [ ] **Step 2 (optional, ask the owner first — about 1.4 GB): real machine profiles from KIT HIPE**
+- [ ] **Step 1b: Fleet arm (v3)** — repeat the `milp` and `earliest` arms with the electric fleet (Plan 3 Task 16):
+  `uncontrolled` vs `smart` charging, reporting peak import, cost, `fleet_unmet_kwh` and island curtailment, with the
+  park's KPIs shown with and without fleet load.
+
+- [ ] **Step 2 (v3: skip unless Plan 5 is ahead of schedule on 12 Jan; ask the owner first — about 1.4 GB): real machine profiles from KIT HIPE**
 
 Download HIPE (CC BY 4.0, https://www.energystatusdata.kit.edu/hipe.php) into `data/raw/hipe/`. Check the CSV header
 first (`head -1`); the power column is expected to be `P_kW` with timestamp `SensorDateTime`. `scripts/hipe_profiles.py`
@@ -835,33 +846,41 @@ mean job shift), add `DATA_KIND` and `FIELDS`, regenerate course metrics, commit
   `rehearsal-log.md`, `ai-use-statement.md`, `references.md`
 - Update: `docs/course/genai-prompts.md`, `CONTRIBUTIONS.md`, `README.md` (results table from `docs/course/metrics.md`)
 
-- [ ] **Step 1: `final-report.md` skeleton with owners and word budgets** (1 Krishna, 2 Atharva, 3 Yash, 4 Harsh, 5 Advait, 6 Karan, 7 Gagandeep)
+- [ ] **Step 1: `final-report.md` skeleton with owners and word budgets** (1 Krishna, 2 Atharva, 3 Yash, 4 Harsh, 5 Advait, 6 Karan — writing only, no code, 7 Gagandeep)
 
 1. Executive summary (300) — all, edited by 7.
 2. The challenge: the park, costs, power quality, outages (500) — 7.
-3. Related work: forecasting for energy; deep RL vs MPC for microgrids; unit commitment; industrial job scheduling under
-   time-of-use; UFLS; demand response; fair load-shedding; false-data injection (1,000) — 2, 4, 5, 7.
+3. Related work and positioning: forecasting for energy and decision-focused learning; deep RL vs MPC and safe RL for
+   microgrids; unit commitment; industrial job scheduling under time-of-use; UFLS; demand response and OpenADR; fair
+   load-shedding; false-data injection; LLM agents for grid operations; commercial EMS; hypotheses H1–H6 (1,200) —
+   2, 4, 5, 7 (from `positioning.md`, `hypotheses.md`).
 4. Data and provenance (500) — 2.
-5. Forecasting, GF1 (700) — 2.
-6. Simulator, jobs, disruptions, frequency, power quality (700) — 3.
+5. Forecasting, GF1 and GF2 (800) — 2.
+6. Simulator, jobs, fleet, disruptions, frequency, power quality, reconnection; test protocol TP1 (800) — 3.
 7. Decision making: the MDP; unit commitment; job scheduling; deterministic and stochastic MPC; PPO and SAC (1,100) — 4, 5.
-8. Results: MB1 (beats both baselines?), VU1 (EVPI, VSS), MS1 (machine scheduling), UC1, DR1 (1,100) — 5, 7.
-9. Ethics: FS1 transparency and fairness, CY1 cybersecurity, EJ1 diesel justice (800) — 3, 7.
-10. The product: architecture (ingestion → ML → optimisation → simulation → API/UI), live EMS, approvals (600) — 1, 6.
-11. Implementation roadmap (600) — all; from `roadmap.md`.
-12. Limitations (400) — all. 13. References. Appendix: GenAI disclosure, contribution record.
+8. Results: MB1 (beats both baselines?), VU1 (EVPI, VSS), MS1 (machine and fleet scheduling), UC1, DR1, SA1
+   (sensitivity, 2026 tariff) (1,300) — 5, 7.
+9. Ethics: FS1 transparency and fairness, CY1 cybersecurity, IEC 62443 zones, EJ1 diesel justice, EU AI Act human
+   oversight, copilot safety CP1 (1,000) — 3, 7.
+10. The product: architecture (ingestion → ML → optimisation → simulation → API/UI), live EMS, approvals, workspaces
+    and bring-your-own-site, OpenADR, alarms, copilot; usability UX1 (900) — 1, 4.
+11. Business case and implementation roadmap (700) — 7 and all; from `business-case.md`, `roadmap.md`.
+12. Limitations and threats to validity (500) — 6 drafts from `threats-to-validity.md`, all review. 13. References
+    (formatted by 6). Appendix: GenAI disclosure, contribution record, owners' notes.
 Every number is copied from `docs/course/metrics.md`. Analysis, interpretation and the roadmap are written by members.
 
-- [ ] **Step 2: `final-deck.md` — 40 minutes, seven speakers**
+- [ ] **Step 2: `final-deck.md` — 40 minutes, seven speakers** (deck template, visuals and assembly: Karan)
 
-(1) Title and team, 1 min — 1. (2) **Traceability: every line of slides 19, 20 and 22 → where GridLens meets it**
-(`traceability.md`), 2 min — 1. (3) The park and the problem, 3 min — 7. (4) Data and provenance, 2 min — 2.
-(5) Forecasting and calibration, 3 min — 2. (6) Simulator, disruptions, frequency, power quality, 3 min — 3.
-(7) Machine scheduling (MS1), 3 min — 5. (8) Unit commitment and MPC, decision under uncertainty (VU1), 4 min — 5.
-(9) PPO and SAC, 3 min — 4. (10) Benchmark vs both baselines, normal and disrupted (MB1), 4 min — 7.
-(11) **Live demo and stress test**, 7 min — 1 and 6. (12) Ethics: fairness, cybersecurity, diesel justice, 3 min — 3
-and 7. (13) Implementation roadmap and limitations, 2 min — all. Speaker notes per slide; each chart names its study
-ID; GenAI-assisted content carries the encircled `genai` style.
+(0) Pitch video, 1.5 min (Plan 4 Task 10). (1) Title and team, 0.5 min — 1. (2) **Traceability: every line of slides
+19, 20 and 22 → where GridLens meets it** (`traceability.md`), 2 min — 1. (3) The park, the problem and the business
+case, 3 min — 7. (4) Data and provenance, 2 min — 2. (5) Forecasting, calibration and forecast value (GF1, GF2),
+3 min — 2. (6) Simulator, disruptions, frequency, power quality and the test protocol (TP1), 3 min — 3.
+(7) Machine and fleet scheduling (MS1), 2 min — 5. (8) Unit commitment, MPC, decision under uncertainty and
+sensitivity (VU1, SA1), 3.5 min — 5. (9) PPO and SAC, 2 min — 4. (10) Benchmark vs both baselines, normal and disrupted
+(MB1), 3 min — 7. (11) **Live demo and stress test**, with an OpenADR event, the copilot and a bring-your-own-site
+upload, 8 min — 1 and 4. (12) Ethics, security and copilot safety (FS1, CY1, EJ1, CP1, UX1), 3 min — 3 and 7.
+(13) Implementation roadmap and limitations, 2 min — 6. Buffer 1.5 min. Speaker notes per slide; each chart names its
+study ID; GenAI-assisted content carries the encircled `genai` style.
 
 - [ ] **Step 3: `demo-script.md`, `stress-test-runbook.md`, `roadmap.md`**
 
@@ -875,8 +894,11 @@ Runbook: the 25 most likely questions, each with a one-paragraph answer and the 
 ("Why not just use the rule?", "Is your RL overfitted?", "What if the forecast is wrong?" (VU1, persistence weather),
 "Who decides which factory loses power?", "Is any of this real data?", "What if someone hacks the irradiance feed?",
 "What does the diesel cap cost?", "Why move production jobs, and who approves it?", "How would you deploy this
-tomorrow?", "What did GenAI write?"). Fault matrix: laptop fails → backup laptop with the same image or the video;
-real data missing → `demo` site; solver slow → `rule_tou` live and MPC from a stored run.
+tomorrow?", "What did GenAI write?", "Can the copilot switch off a tenant?", "What stops prompt injection?",
+"Why a local model?", "Is your OpenADR real?", "Who would pay for this, and how much?", "What did the usability test
+find?", "Does the 2026 tariff change your result?"). Fault matrix: laptop fails → backup laptop with the same image or the video;
+real data missing → `demo` site; solver slow → `rule_tou` live and MPC from a stored run; hosted demo asleep → open
+it 10 minutes early, else switch to the offline Docker; local model slow → recorded copilot answers.
 `roadmap.md`: three phases with duration, data needed, cost, risks and KPIs — (1) shadow mode, 3 months: read-only
 meters, forecasts and recommendations only; (2) supervised control, 3–6 months: battery and job schedules applied after
 approval; (3) automatic dispatch within limits, with UFLS and safety layer, audits and quarterly fairness reviews.
@@ -896,8 +918,13 @@ answers with the date.
   (Haarnoja et al. 2018); stochastic MPC and microgrid EMS surveys; unit commitment formulations; industrial job
   scheduling under time-of-use; ASTM E1049 rainflow; split conformal prediction; KEPCO and ADDC tariff pages.
 - `submission-checklist.md`: Blackboard by 23:59 on 9 Feb 2027 — report PDF, deck, repository link and tag
-  `v1.0-final`, GenAI prompt log, contribution record agreed by all seven, demo video.
-- `rehearsal-log.md`: two timed full rehearsals (one fully offline) with problems and fixes.
+  `v1.0-final`, hosted demo URL, GenAI prompt log, AI-use statement (names the tools used and states that the core
+  code was GenAI-built and member-reviewed), contribution record agreed by all seven, demo video.
+- `rehearsal-log.md` (Karan keeps time and the log): two timed full rehearsals (one fully offline) with per-section
+  times, problems and fixes, and a 15-minute Q&A drill from the runbook.
+- `references.md` (formatted by Karan) also lists: IEEE 2030.7/2030.8; OpenADR 3.0; CommonPower (Eichelbeck et al.);
+  decision-focused learning for storage; LLM agents for grids (X-GridAgent); ISA-101 and ISA-18.2; IEC 62443; EU AI
+  Act Annex III; the 2026 KEPCO tariff reform; Brooke's SUS — each opened and checked.
 
 - [ ] **Step 6: Final consistency check and commit**
 
@@ -911,9 +938,81 @@ git tag -a v1.0-final -m "GridLens final submission"
 
 ---
 
+### Task 10: Study GF2 — the value of a forecast (v3; owner Atharva)
+
+**Files:** create `evaluations/gf2_forecast_value.py`; modify the registry and `scripts/course_metrics.py`.
+
+- [ ] **Step 1: Write the study** — for the 61 test days, normal and `combined` regimes × 3 seeds, run the stochastic
+  MPC with each forecaster: seasonal naive, LightGBM (observed weather), LightGBM (persistence weather), TCN, and
+  LightGBM + conformal intervals; plus the oracle. Report per forecaster: pinball loss and coverage (from GF1), MPC
+  operating cost, regret vs oracle with paired-bootstrap CIs, and Spearman rank agreement between "ranked by pinball"
+  and "ranked by cost". The question: does better accuracy buy cheaper decisions here?
+- [ ] **Step 2: Run, register, write the headline, commit** — `git commit -m "Add study GF2 on the decision value of forecasts"`.
+
+### Task 11: Study TP1 — test protocol inspired by IEEE 2030.8 (v3; owner Yash)
+
+IEEE 2030.7 names the two core microgrid-controller functions (dispatch and transition) and IEEE 2030.8 describes how
+to test them. TP1 applies that structure to the simulator; it is *inspired by*, not a certified application of, the
+standard (cite it; do not copy its text).
+
+**Files:** create `evaluations/tp1_test_protocol.py`, `docs/course/tp1-protocol.md`; modify the registry.
+
+| Test | Scenario | Pass if |
+|---|---|---|
+| D1 steady-state dispatch | normal day | energy balance < 1e-6 kW every step, no limit violations, cost within 10 % of the oracle |
+| D2 dispatch under a DR event | `dr_event` day | delivered reduction ≥ 90 % of the commitment, no critical shed |
+| T1 planned islanding | outage announced 4 h ahead (storm warning) | SoC at outage start ≥ the energy to carry critical load for the outage; no critical shed |
+| T2 unplanned islanding | blackout without warning | frequency nadir above the stage-2 UFLS threshold or UFLS acts in order; critical load served ≥ 99 % |
+| T3 islanded operation | 4-hour island | no diesel below minimum load; voltage-sag violations = 0 |
+| T4 reconnection | blackout end | import ramp ≤ limit (Plan 3 Task 17); no import above the grid limit |
+
+- [ ] **Step 1: Write the protocol doc and the study** — every controller (`rule_tou`, `greedy_self`, stochastic and
+  deterministic MPC, PPO, SAC) × each test × 10 test days; pass rate per cell with a Wilson 95 % interval.
+- [ ] **Step 2: Run, register, commit** — `git commit -m "Add test protocol TP1 for dispatch and transitions"`.
+
+### Task 12: Study SA1 — sensitivity and the 2026 tariff (v3; owner Advait)
+
+**Files:** create `evaluations/sa1_sensitivity.py`; modify the registry.
+
+- [ ] **Step 1: Write the study** — base case: Korea site, 2018 tariff, stochastic MPC vs `rule_tou`, 20 test days,
+  normal and combined regimes. One-at-a-time changes: tariff 2026 (Plan 2 Task 14); PV ratio 0.4 / 1.2; battery 1 h /
+  4 h; carbon price 0 / ×2; value of lost load ×0.5 / ×2; battery degradation cost ×0.5 / ×2. Output: the MPC saving
+  vs `rule_tou` with CIs for each case, a tornado chart (`artifacts/experiments/SA1-*/tornado.png`), and whether the
+  "MPC beats the baselines" claim survives each change. If the 2026 tariff file still has `assumed: true`, say so in the
+  headline.
+- [ ] **Step 2: Run, register, commit** — `git commit -m "Add sensitivity study SA1 with the 2026 tariff"`.
+
+### Task 13: Research framing — positioning, hypotheses, threats to validity, human oversight, business case (v3; owner Gagandeep)
+
+**Files:** create `docs/course/positioning.md`, `hypotheses.md`, `threats-to-validity.md`, `business-case.md`; update
+`docs/security/threat-model.md` §ethics.
+
+- [ ] **Step 1: Hypotheses first** — before MB1, GF2 and SA1 run, commit `hypotheses.md` with H1–H6 (for example: H1
+  stochastic MPC beats both classical baselines on cost in normal and disrupted regimes; H2 PPO/SAC do not beat MPC;
+  H3 the joint MILP lowers peak import vs as-planned production; H4 forecast accuracy and decision cost rank
+  forecasters differently; H5 rotating shedding lowers the burden gap at no loss of critical load; H6 the copilot
+  passes the CP1 gate). The commit date is the evidence that they came first.
+- [ ] **Step 2: Positioning table** — GridLens vs 6–8 references the team has read (CommonPower, a safe-RL microgrid
+  paper, a decision-focused-learning paper for storage, X-GridAgent, a commercial EMS such as Schneider's Microgrid
+  Advisor, a stochastic-MPC microgrid survey): what each does, data, controllers compared, uncertainty handling,
+  human oversight, and what GridLens adds or lacks.
+- [ ] **Step 3: Threats to validity** — internal (one year of one steel plant, simulated PV and jobs, assumed tariffs
+  and costs), construct (simulated savings ≠ real savings), external (other climates, tariffs, plant types), and
+  statistical (multiple comparisons; we report CIs and keep negative results).
+- [ ] **Step 4: Human oversight** — a half-page mapping of the design to the EU AI Act's high-risk duties for safety
+  components of electricity infrastructure (risk management, logging, transparency, human oversight): approvals with
+  separation of duties, propose-only copilot, automatic UFLS reviewed after the event, audit chain. State clearly that
+  GridLens is a prototype and makes no compliance claim.
+- [ ] **Step 5: Business case** — value per park per year (cost and peak savings from MB1 and SA1, labelled
+  simulated), battery payback under assumed capex, a pricing hypothesis (per site per month) and the first customer
+  segment; one slide in the deck.
+- [ ] **Step 6: Commit** — `git commit -m "Add positioning, hypotheses, threats to validity, oversight and business case"`.
+
+---
+
 ## Done when
 
-- GF1, MB1, VU1, MS1, UC1, FS1, CY1, DR1 and EJ1 are registered with headlines written from their metrics files
+- GF1, GF2, MB1, VU1, MS1, UC1, FS1, CY1, DR1, EJ1, TP1, SA1, UX1 and CP1 are registered with headlines written from their metrics files
   (MB2 only if time allows); `scripts/course_metrics.py --check` passes.
 - The report, deck, traceability slide, demo script, runbook, roadmap, peer questions, GenAI log, AI-use statement,
   references and contribution record are complete; Dr Roy's answers are recorded; two rehearsals are logged.
