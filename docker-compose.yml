@@ -1,0 +1,14 @@
+# Offline demo (Plan 4 Task 8). Ports are bound to 127.0.0.1 only. The web service is added once apps/web exists.
+# GRIDLENS_SESSION_SECRET comes from .env (git-ignored); if it is unset, the API makes a random secret at start-up and
+# sessions end when the container restarts.
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile.api }
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      GRIDLENS_SESSION_SECRET: ${GRIDLENS_SESSION_SECRET:-}
+    volumes:
+      - ./var:/app/var
+      - ./data/raw:/app/data/raw:ro
+      - ./data/silver:/app/data/silver:ro
+      - ./models:/app/models:ro
