@@ -211,10 +211,11 @@ screens are recorded from the app and edited in; they are never generated.
 - [ ] Amber only on warning lights; no golden-hour wash.
 - [ ] No charts, numbers, dashboards or diagrams-as-fact from the image model.
 - [ ] Headline contrast over the image at least 4.5:1 (3:1 for large text); add a dark or light scrim if not.
-- [ ] Caption on the image: `AI-generated illustration (ChatGPT Images 2.6, OpenAI), [month year]`, plus
+- [ ] Caption on the image: `AI-generated illustration ([app and model exactly as shown, e.g. ChatGPT Images 2.6], OpenAI), [month year]`, plus
       `Concept render, not a real installation` on realistic scenes; the video says so in the end card. In the deck
       and report, also encircle it (slide 20).
-- [ ] Row added to `docs/course/genai-prompts.md`: file name, model as ChatGPT shows it, date, full prompt, edits made.
+- [ ] Row added to `docs/course/genai-prompts.md`: file name, app and model exactly as shown in the app (the image
+      model can differ by app and plan), date, full prompt as pasted, edits made.
 - [ ] Untouched original saved in `assets/ai-originals/` before any crop or export (exports strip the built-in
       provenance data).
 - [ ] Alt text written for every web use.
