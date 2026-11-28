@@ -1,0 +1,20 @@
+# Render Blueprint for the hosted GridLens API (Plan 6 Task 5). Secrets are entered in the Render dashboard
+# (sync: false) and never committed. Field names follow https://render.com/docs/blueprint-spec.
+services:
+  - type: web
+    name: gridlens-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.api
+    dockerContext: .
+    plan: free
+    region: frankfurt              # nearest listed region to Dubai
+    branch: main
+    autoDeployTrigger: checksPass  # deploy main only after its CI checks pass
+    healthCheckPath: /api/health
+    envVars:
+      - key: GRIDLENS_MODE
+        value: hosted
+      - key: GRIDLENS_SECRET       # at least 32 random characters; the API refuses to start without it
+        sync: false
+      - key: GRIDLENS_ALLOWED_ORIGIN
+        sync: false

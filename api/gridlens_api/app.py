@@ -12,13 +12,14 @@ from typing import Literal
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from . import approvals, audit, auth, security, store, studies
+from . import approvals, audit, auth, hosted, security, store, studies
 
 log = logging.getLogger("gridlens")
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    hosted.settings()                  # refuses to start in hosted mode without GRIDLENS_SECRET
     log.warning("demo sign-in: local use only (no passwords; three demo roles from config/users.yaml)")
     yield
 
@@ -48,7 +49,7 @@ def _bad(exc: Exception, code: int = 422):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "mode": hosted.settings().mode, "seed": hosted.seed_version()}
 
 
 @app.post("/api/auth/login")

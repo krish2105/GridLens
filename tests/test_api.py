@@ -65,7 +65,7 @@ def client_as(email):
 
 def test_reads_need_a_signed_in_user():
     anon = TestClient(app)
-    assert anon.get("/api/health").json() == {"status": "ok"}
+    assert anon.get("/api/health").json()["status"] == "ok"
     assert anon.get("/api/me").status_code == 401
     assert anon.get("/api/requests").status_code == 401
     assert client_as("viewer@gridlens.local").get("/api/me").json()["role"] == "viewer"
