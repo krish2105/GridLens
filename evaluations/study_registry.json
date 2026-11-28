@@ -1,0 +1,4 @@
+{
+  "about": "Reviewed status and headline of each study run. Headlines are written only after reading the run's metrics.json. Course documents quote numbers only from docs/course/metrics.md, generated from this file.",
+  "experiments": {}
+}
