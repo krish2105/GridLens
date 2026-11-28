@@ -20,8 +20,8 @@ httpx, rank-bm25, NumPy, FastAPI, Next.js.
 approvals), 6 Task 4 (alarms, procedures).
 **Build model:** core code, built task by task with tests first; the owner reviews and approves the pull request, runs
 it and writes `docs/owners/p7-t<n>.md`.
-**Owners:** Harsh Verma (Tasks 1, 4), Krishna Mathur (Tasks 2, 3), Gagandeep (Task 5). Second reviewer for Krishna's
-tasks: Gagandeep.
+**Owners** (changed 29 Nov 2026): Harsh Verma (Tasks 1–3), Krishna Mathur (Task 4), Gagandeep (Task 5). Second
+reviewer for Krishna's task: Harsh.
 
 ## Global Constraints
 

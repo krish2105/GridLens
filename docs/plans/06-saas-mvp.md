@@ -18,7 +18,8 @@ browser sees one origin (no third-party cookies).
 **Spec:** `docs/spec/gridlens-design.md` §8.2–§8.5, §9.4–§9.5. **Requires:** Plans 1–4.
 **Build model:** core code, built task by task with tests first; the owner reviews and approves the pull request, runs
 it and writes `docs/owners/p6-t<n>.md`.
-**Owners:** Krishna Mathur (Tasks 1, 5, 6), Atharva Soundankar (Task 2), Advait Dalvi (Task 3), Yash Petkar (Task 4).
+**Owners:** Krishna Mathur (Tasks 1, 5, 6, and since 29 Nov 2026 the UI parts of Tasks 2–4), Atharva Soundankar
+(Task 2), Advait Dalvi (Task 3), Yash Petkar (Task 4).
 Second reviewer for Krishna's tasks: Harsh Verma.
 
 ## Global Constraints

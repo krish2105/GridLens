@@ -1,12 +1,12 @@
 {
   "about": "Members, their GitHub usernames and issue labels. The assign-tasks workflow assigns each member's labelled issues once they have accepted the collaborator invitation. Add a missing username by pull request.",
   "members": [
-    {"key": "krishna", "name": "Krishna Mathur", "github": "krish2105", "label": "owner:krishna", "role": "Lead and integration; owns repository, API, workspaces, hosting, security, copilot agent"},
+    {"key": "krishna", "name": "Krishna Mathur", "github": "krish2105", "label": "owner:krishna", "role": "Lead and integration; owns repository, API, workspaces, hosting, security, and all UI and 3D"},
     {"key": "atharva", "name": "Atharva Soundankar", "github": null, "label": "owner:atharva", "role": "Data, forecasting, tariffs, bring-your-own-site; studies GF1, GF2, UC1, DR1, EJ1"},
     {"key": "yash", "name": "Yash Petkar", "github": null, "label": "owner:yash", "role": "Simulator, fleet, reconnection, alarms and procedures; studies FS1, TP1"},
-    {"key": "harsh", "name": "Harsh Verma", "github": null, "label": "owner:harsh", "role": "Deep RL, web app, operator screens, usability study UX1, copilot retrieval and panel"},
+    {"key": "harsh", "name": "Harsh Verma", "github": null, "label": "owner:harsh", "role": "Deep RL, copilot retrieval, tools and agent, usability study UX1; reviews all UI and 3D"},
     {"key": "advait", "name": "Advait Dalvi", "github": null, "label": "owner:advait", "role": "Optimisation, scheduling, OpenADR; studies VU1, MS1, SA1"},
     {"key": "karan", "name": "Karan", "github": null, "label": "owner:karan", "role": "Report and deck only (no code or UI): deck assembly, limitations, references, rehearsal timing"},
-    {"key": "gagandeep", "name": "Gagandeep", "github": null, "label": "owner:gagandeep", "role": "Evaluation, ethics, report lead; studies MB1, CY1, CP1; research framing, business case, pitch video"}
+    {"key": "gagandeep", "name": "Gagandeep", "github": null, "label": "owner:gagandeep", "role": "Evaluation, ethics, report lead; studies MB1, CY1, CP1; research framing, business case, landing copy and pitch-video script"}
   ]
 }
