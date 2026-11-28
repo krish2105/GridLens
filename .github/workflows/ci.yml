@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --all-groups
+      - run: uv run ruff check .
+      - run: uv run pytest -q
+      - run: uv run python scripts/course_metrics.py --check
+      - name: dependency advisories
+        run: |
+          uv export --frozen --all-groups --no-hashes --no-emit-project | sed 's/+cpu//' > /tmp/requirements.txt
+          uvx pip-audit --requirement /tmp/requirements.txt --no-deps --disable-pip --strict
