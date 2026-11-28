@@ -14,9 +14,9 @@ header; it is labelled local-only.
 **Tech Stack:** FastAPI, Starlette streaming, itsdangerous, Next.js 16, React 19, ECharts 6, TanStack Query, next-themes,
 Playwright with axe, Docker Compose.
 
-**Spec:** `docs/spec/gridlens-design.md` §8, §9. **Requires:** Plans 1–3. **Owners:** Krishna Mathur (Tasks 1–4, 8; second
-reviewer Harsh), Harsh Verma (Tasks 5–7: web app build, screens, browser journeys; Task 9: operator-screen polish and
-usability study UX1), Gagandeep (Task 10: landing page copy, screenshots, pitch video, backup recording).
+**Spec:** `docs/spec/gridlens-design.md` §8, §9. **Requires:** Plans 1–3. **Owners** (changed 29 Nov 2026): Krishna
+Mathur (Tasks 1–8, Task 9 screen polish, Task 10 landing page and video build; second reviewer Harsh), Harsh Verma
+(Task 9: usability study UX1), Gagandeep (Task 10: landing copy, pitch-video script and voice-over).
 **Build model (v3):** core code, built task by task with tests first; each task's owner reviews and approves its pull
 request, runs it and writes `docs/owners/p4-t<task>.md`.
 
