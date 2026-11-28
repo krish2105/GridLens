@@ -20,3 +20,4 @@ apps/web/test-results/
 apps/web/playwright-report/
 private/
 docs/security/sbom/*.cdx.json
+!artifacts/experiments/.gitkeep
