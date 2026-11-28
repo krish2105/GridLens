@@ -45,3 +45,58 @@ def test_studies_come_from_the_registry_and_committed_metrics(tmp_path, monkeypa
     assert [s["study"] for s in out] == ["GF1", "MB1"]
     assert out[0]["metrics"] == {"test": {"mae": 1.5}} and out[0]["status"] == "current"
     assert out[1]["metrics"] is None
+
+
+# --- HTTP API (Plan 4 Task 3). Endpoints that need Plans 2-3 (runs, live, sites, jobs, commitment) are tested later.
+from fastapi.testclient import TestClient  # noqa: E402
+
+from gridlens_api.app import app  # noqa: E402
+
+H = {"X-Requested-With": "gridlens"}
+SCHEDULE = {"kind": "job_schedule", "payload": {"site": "demo", "date": "2018-11-05", "schedule": {"T2-J1": 60}},
+            "reason": "move rolling-mill job to the cheap window"}
+
+
+def client_as(email):
+    c = TestClient(app)
+    assert c.post("/api/auth/login", json={"email": email}, headers=H).status_code == 200
+    return c
+
+
+def test_reads_need_a_signed_in_user():
+    anon = TestClient(app)
+    assert anon.get("/api/health").json() == {"status": "ok"}
+    assert anon.get("/api/me").status_code == 401
+    assert anon.get("/api/requests").status_code == 401
+    assert client_as("viewer@gridlens.local").get("/api/me").json()["role"] == "viewer"
+
+
+def test_login_needs_the_csrf_header_and_a_known_account():
+    c = TestClient(app)
+    assert c.post("/api/auth/login", json={"email": "viewer@gridlens.local"}).status_code == 403
+    assert c.post("/api/auth/login", json={"email": "stranger@example.com"}, headers=H).status_code == 403
+
+
+def test_roles_and_csrf_are_enforced_on_requests():
+    viewer, op = client_as("viewer@gridlens.local"), client_as("operator@gridlens.local")
+    assert viewer.post("/api/requests", json=SCHEDULE, headers=H).status_code == 403
+    assert op.post("/api/requests", json=SCHEDULE).status_code == 403            # no CSRF header
+    r = op.post("/api/requests", json=SCHEDULE, headers=H)
+    assert r.status_code == 200 and r.json()["status"] == "pending"
+
+
+def test_approval_over_http_is_bound_to_the_payload_hash():
+    op, ap = client_as("operator@gridlens.local"), client_as("approver@gridlens.local")
+    req = op.post("/api/requests", json=SCHEDULE, headers=H).json()
+    assert op.post(f"/api/requests/{req['id']}/approve", json={"payload_hash": req["payload_hash"]},
+                   headers=H).status_code == 403                                  # operator may not approve
+    assert ap.post(f"/api/requests/{req['id']}/approve", json={"payload_hash": "0" * 64},
+                   headers=H).status_code == 409
+    assert ap.post("/api/requests/nope/approve", json={"payload_hash": "0" * 64}, headers=H).status_code == 404
+    done = ap.post(f"/api/requests/{req['id']}/approve", json={"payload_hash": req["payload_hash"]}, headers=H)
+    assert done.status_code == 200 and done.json()["status"] == "approved"
+    assert [r["status"] for r in ap.get("/api/requests").json()] == ["approved"]
+
+
+def test_studies_endpoint_lists_the_registry():
+    assert client_as("viewer@gridlens.local").get("/api/studies").json() == []
