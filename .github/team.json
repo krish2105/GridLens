@@ -1,0 +1,12 @@
+{
+  "about": "Members, their GitHub usernames and issue labels. The assign-tasks workflow assigns each member's labelled issues once they have accepted the collaborator invitation. Add a missing username by pull request.",
+  "members": [
+    {"key": "krishna", "name": "Krishna Mathur", "github": "krish2105", "label": "owner:krishna", "role": "Lead, repository, API, integration"},
+    {"key": "atharva", "name": "Atharva Soundankar", "github": null, "label": "owner:atharva", "role": "Data, forecasting, energy studies"},
+    {"key": "yash", "name": "Yash Petkar", "github": null, "label": "owner:yash", "role": "Simulator, production jobs, fairness"},
+    {"key": "harsh", "name": "Harsh Verma", "github": null, "label": "owner:harsh", "role": "Deep RL, explanations, web app build"},
+    {"key": "advait", "name": "Advait Dalvi", "github": null, "label": "owner:advait", "role": "Optimisation and machine scheduling"},
+    {"key": "karan", "name": "Karan", "github": null, "label": "owner:karan", "role": "UI polish only (no backend)"},
+    {"key": "gagandeep", "name": "Gagandeep", "github": null, "label": "owner:gagandeep", "role": "Evaluation, ethics, report lead"}
+  ]
+}

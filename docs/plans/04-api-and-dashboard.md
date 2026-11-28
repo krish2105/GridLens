@@ -14,8 +14,8 @@ header; it is labelled local-only.
 **Tech Stack:** FastAPI, Starlette streaming, itsdangerous, Next.js 16, React 19, ECharts 6, TanStack Query, next-themes,
 Playwright with axe, Docker Compose.
 
-**Spec:** `docs/spec/gridlens-design.md` §8, §9. **Requires:** Plans 1–3. **Owners:** Krishna (Tasks 1–4, 8),
-Member 6 (Tasks 5–7).
+**Spec:** `docs/spec/gridlens-design.md` §8, §9. **Requires:** Plans 1–3. **Owners:** Krishna Mathur (Tasks 1–4, 8), Harsh Verma (Tasks 5–7: web app build, screens, browser journeys),
+Karan (Task 9: UI polish only — no backend or API work).
 
 ## Global Constraints
 
@@ -1214,8 +1214,55 @@ export function StressPanel({ sessionId, peakKw }: { sessionId: string; peakKw: 
   );
 }
 ```
-`SocGauge` and `PowerFlow` follow the old Plan 4 Task 7 components (ECharts gauge and graph; take token names from
-`chart-theme.ts`).
+`components/soc-gauge.tsx`:
+```tsx
+"use client";
+import { baseOption, Chart, token, useChartTheme } from "./chart";
+
+export function SocGauge({ soc, band }: { soc: number; band: string }) {
+  const theme = useChartTheme();
+  const option = {
+    ...baseOption(theme),
+    series: [{ type: "gauge", min: 0, max: 100, progress: { show: true }, detail: { formatter: "{value}%" },
+      data: [{ value: Math.round(soc * 100), name: `${band} band` }] }],
+  };
+  return <Chart option={option} height={220} label={`Battery state of charge ${Math.round(soc * 100)} percent, ${band} price band`} />;
+}
+```
+
+`components/power-flow.tsx`:
+```tsx
+"use client";
+import { baseOption, Chart, token, useChartTheme } from "./chart";
+
+type Rec = { pv_used_kw: number; grid_import_kw: number; grid_export_kw: number; battery_kw: number;
+  diesel_kw: number; load_kw: number; shed_kw: number; grid_available: boolean };
+
+export function PowerFlow({ record }: { record: Rec }) {
+  const theme = useChartTheme();
+  const grid = record.grid_available ? "Grid" : "Grid (down)";
+  const nodes = [{ name: "Solar", x: 0, y: 0 }, { name: grid, x: 0, y: 100 }, { name: "Battery", x: 0, y: 200 },
+    { name: "Diesel", x: 0, y: 300 }, { name: "Park", x: 300, y: 150 }];
+  const links = [
+    { source: "Solar", target: "Park", value: record.pv_used_kw },
+    { source: grid, target: "Park", value: record.grid_import_kw },
+    { source: "Park", target: grid, value: record.grid_export_kw },
+    { source: "Battery", target: "Park", value: Math.max(record.battery_kw, 0) },
+    { source: "Park", target: "Battery", value: Math.max(-record.battery_kw, 0) },
+    { source: "Diesel", target: "Park", value: record.diesel_kw },
+  ].filter((l) => l.value > 0.5);
+  const option = {
+    ...baseOption(theme),
+    series: [{ type: "graph", layout: "none", symbolSize: 56, roam: false, edgeSymbol: ["none", "arrow"],
+      label: { show: true }, data: nodes,
+      links: links.map((l) => ({ ...l, label: { show: true, formatter: `${Math.round(l.value)} kW` },
+        lineStyle: { width: 1 + Math.min(12, l.value / 60) } })) }],
+  };
+  return <Chart option={option} height={300} label={`Power flows: ${links.map((l) => `${l.source} to ${l.target} ${Math.round(l.value)} kW`).join(", ")}`} />;
+}
+```
+Match `baseOption`, `token` and `useChartTheme` to the signatures in the copied `chart-theme.ts` (remove `token` from
+the imports if unused) and show the text "Grid (down)" as a visible label too, so the browser test can find it.
 
 - [ ] **Step 2: Other screens**
 
@@ -1246,10 +1293,10 @@ git add apps/web && git commit -m "Add EMS screens: live, compare, scheduling, f
 
 ---
 
-### Task 7: Browser journeys and the backup recording
+### Task 7: Browser journeys
 
-**Files:** `apps/web/playwright.config.ts`, `apps/web/e2e/live.spec.ts`, `apps/web/e2e/approvals.spec.ts`,
-`apps/web/e2e/a11y.spec.ts`, `apps/web/e2e/demo-recording.spec.ts`.
+**Files:** `apps/web/playwright.config.ts`, `apps/web/e2e/live.spec.ts`, `apps/web/e2e/approvals.spec.ts`.
+(The accessibility checks and the backup recording are Karan's, in Task 9.)
 
 - [ ] **Step 1: Configure Playwright to start both servers**
 
@@ -1288,15 +1335,12 @@ test("a peer-pressed blackout islands the park and the actions feed shows load-s
 ```
 `e2e/approvals.spec.ts`: operator requests approval of the MILP schedule on Scheduling; the same operator sees no
 approve button; approver approves; a live run with scheduler `approved` shows the moved job start in the Gantt.
-`e2e/a11y.spec.ts`: axe on every screen in light and dark themes, no serious or critical violations.
-`e2e/demo-recording.spec.ts`: the 6-minute demo script (Plan 5 Task 7) as one test with `test.use({ video: "on" })`;
-the video file from `test-results/` is the backup if the live demo fails on the day.
 
 - [ ] **Step 3: Run and commit**
 
 ```bash
 cd apps/web && npx playwright install chromium && npx playwright test --project desktop --project mobile && cd -
-git add apps/web && git commit -m "Add browser journeys, accessibility checks and the demo recording"
+git add apps/web && git commit -m "Add browser journeys for live mode and approvals"
 ```
 
 ---
@@ -1360,6 +1404,54 @@ Add to `.github/workflows/ci.yml`:
 git add -A && git commit -m "Add the offline Docker demo, runbook and web CI"
 ```
 Mark Plan 4 done in `PROJECT_STATUS.md`.
+
+### Task 9: UI polish (Karan — frontend only)
+
+Karan works only in `apps/web` on look, layout, states and accessibility. No changes under `api/`, `sim/`, `control/`,
+`optimisation/`, `ml/` or `evaluations/`, and no new API endpoints; if a screen needs data the API does not give, open
+an issue for Harsh or Krishna. Every pull request is reviewed by Harsh. Start once Task 6 screens exist (from 5 Jan);
+before that, prepare a style guide and mock-ups.
+
+**Files:** `apps/web/app/globals.css`, `apps/web/components/*.tsx` (markup and styles only), `apps/web/e2e/a11y.spec.ts`,
+`apps/web/e2e/screenshots.spec.ts`, `apps/web/e2e/demo-recording.spec.ts`, `docs/course/screenshots/`.
+
+- [ ] **Step 1: Style guide** — one page `docs/ui-style-guide.md`: teal/slate colour tokens, type scale, spacing scale,
+  card and table density, icon set (lucide), provenance badge style (observed / simulated / assumed), chart palette for
+  both themes.
+- [ ] **Step 2: Layout and responsiveness** — every screen at 390, 768 and 1440 px wide with no horizontal scrolling;
+  the Live screen keeps SoC, power flow and the actions feed above the fold at 1440 × 900 (projector size).
+- [ ] **Step 3: Themes** — light, dark and system look equally finished; ECharts colours come from `chart-theme.ts`
+  and change with the theme without losing zoom.
+- [ ] **Step 4: States** — loading skeletons that keep layout, empty states that say what to do, error states with a
+  retry, and a visible banner when the live stream disconnects.
+- [ ] **Step 5: Accessibility** — visible focus, keyboard hints for B/C/M/D, labels on every control, text contrast at
+  least 4.5:1, reduced motion respected. `e2e/a11y.spec.ts`: axe on every screen in light and dark themes with no
+  serious or critical violations.
+  ```ts
+  import AxeBuilder from "@axe-core/playwright";
+  import { expect, test } from "@playwright/test";
+  const SCREENS = ["/", "/compare", "/scheduling", "/forecast", "/fairness", "/impact", "/benchmarks", "/approvals", "/about"];
+  for (const theme of ["light", "dark"] as const) {
+    for (const path of SCREENS) {
+      test(`${path} has no serious accessibility problems (${theme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.goto("/login");
+        await page.getByRole("button", { name: /Viewer/ }).click();
+        await page.goto(path);
+        const r = await new AxeBuilder({ page }).analyze();
+        expect(r.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? ""))).toEqual([]);
+      });
+    }
+  }
+  ```
+- [ ] **Step 6: Screenshots for the report and deck** — `e2e/screenshots.spec.ts` saves every screen in both themes at
+  1440 × 900 into `docs/course/screenshots/` (file names `<screen>-<theme>.png`).
+- [ ] **Step 7: Backup demo recording** — `e2e/demo-recording.spec.ts`: the demo script (Plan 5 Task 9) as one test
+  with `test.use({ video: "on" })`; keep the video from `test-results/` as the fallback for presentation day.
+- [ ] **Step 8: Run and open the pull request**
+  ```bash
+  cd apps/web && npm run lint && npx tsc --noEmit && npx playwright test --project desktop --project mobile && cd -
+  ```
 
 ## Done when
 

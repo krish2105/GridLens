@@ -9,7 +9,7 @@
 **Tech Stack:** Python 3.12, NumPy, pandas, Gymnasium, pvlib, LightGBM, PyYAML, httpx, pytest.
 
 **Spec:** `docs/spec/gridlens-design.md` §4–§6.4. **Requires:** Plan 1 (repository setup).
-**Owners:** Atharva (Tasks 1–3, 11, 12), Yash (Tasks 4–9), Member 5 (Task 10), Member 7 (Task 13).
+**Owners:** Atharva Soundankar (Tasks 1–3, 11, 12), Yash Petkar (Tasks 4–9), Advait Dalvi (Task 10), Gagandeep (Task 13).
 
 ## Global Constraints
 

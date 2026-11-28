@@ -11,7 +11,7 @@ read-only source of a few files.
 
 **Tech Stack:** uv, Python 3.12, pytest, ruff, GitHub Actions, pip-audit.
 
-**Spec:** `docs/spec/gridlens-design.md` §3, §11, §12. **Owner:** Krishna (member 1).
+**Spec:** `docs/spec/gridlens-design.md` §3, §11, §12. **Owner:** Krishna Mathur.
 
 ## Global Constraints
 
@@ -439,7 +439,7 @@ CI itself runs only after the owner publishes the repository (Task 5, Step 3).
 
 - [ ] **Step 1: Write the documents**
 
-`README.md`:
+`README.md` (replace the short placeholder already in the repository):
 ````markdown
 # GridLens
 
@@ -483,12 +483,12 @@ agrees it and dates it.
 | # | Member | Area | Agreed (date) |
 |---|---|---|---|
 | 1 | Krishna Mathur | lead, repository, API and integration | |
-| 2 | Atharva Soundankar | data and forecasting | |
+| 2 | Atharva Soundankar | data, forecasting, UC1/DR1/EJ1 studies | |
 | 3 | Yash Petkar | simulator, jobs in the environment, fairness | |
-| 4 | Member 4 (name to be added) | deep RL | |
-| 5 | Member 5 (name to be added) | optimisation: MPC, unit commitment, job scheduling | |
-| 6 | Member 6 (name to be added) | EMS dashboard | |
-| 7 | Member 7 (name to be added) | evaluation, ethics, report | |
+| 4 | Harsh Verma | deep RL, explanations, web app build | |
+| 5 | Advait Dalvi | optimisation: MPC, unit commitment, job scheduling | |
+| 6 | Karan | UI polish only (no backend) | |
+| 7 | Gagandeep | evaluation, ethics, report lead | |
 
 ## Meeting log
 
@@ -531,16 +531,14 @@ uv run ruff check . && uv run pytest -q
 git add -A && git commit -m "Add README, contributions record, status and GenAI prompt log"
 ```
 
-- [ ] **Step 3: Publish (owner action)**
+- [ ] **Step 3: Open the pull request**
 
-The owner creates an empty GitHub repository (private until the team agrees otherwise), adds the six other members as
-collaborators, protects `main` (pull requests, required `python` check), then:
-```bash
-git remote add origin https://github.com/<owner>/GridLens.git && git push -u origin main
-```
-Mark Plan 1 done in `PROJECT_STATUS.md` once CI is green.
+The repository `krish2105/GridLens` already exists and `main` is protected: nobody, the owner included, pushes to it.
+Push this task's branch and open a pull request; another member approves it before it merges. After Task 4 is merged,
+the owner adds the `python` check to the required status checks of `main`. Mark Plan 1 done in `PROJECT_STATUS.md`
+once CI is green.
 
 ## Done when
 
 - `uv run ruff check .` and `uv run pytest -q` pass; `scripts/course_metrics.py --check` prints `fresh`.
-- The repository is on GitHub with CI green and all seven members invited.
+- CI is green on `main`, all seven members have accepted their invitations, and `python` is a required check.

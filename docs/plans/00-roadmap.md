@@ -9,10 +9,10 @@ plans, each leaving the repository working and tested. Nothing has been executed
 | # | Plan | Milestone | Owners |
 |---|---|---|---|
 | 1 | [Repository setup](01-repository-setup.md): project, tooling, CI, study registry, documents | 3 Dec | Krishna |
-| 2 | [Energy core](02-energy-core.md): tariffs and sites, UCI steel + Open-Meteo + pvlib, tenants, safety-layer dispatch, disruptions, frequency/UFLS, `MicrogridEnv`, baselines, GF1 | 14 Dec | Atharva, Yash, M5, M7 |
-| 3 | [Controllers and scheduling](03-controllers-and-scheduling.md): demand response, power factor, ageing, LP, stochastic and deterministic MPC, oracle, unit commitment, cached and persistence-weather forecasts, PPO/SAC, explanations, **production jobs and job schedulers**, actions feed, comparison | 4 Jan | Yash, M5, Atharva, M4, M6 |
-| 4 | [API and dashboard](04-api-and-dashboard.md): API, **live mode** with stress-test events, demo sign-in, approvals, EMS screens, browser tests, backup recording, offline Docker | 25 Jan | Krishna, M6 |
-| 5 | [Studies, ethics, course pack](05-studies-ethics-course.md): GF1, MB1, VU1, MS1, UC1, DR1, FS1, CY1, EJ1 (MB2 stretch); report, deck, demo, runbook, roadmap, peer questions, GenAI disclosure | 18 Jan (studies), 6 Feb (pack) | M7, M5, Atharva, Yash |
+| 2 | [Energy core](02-energy-core.md): tariffs and sites, UCI steel + Open-Meteo + pvlib, tenants, safety-layer dispatch, disruptions, frequency/UFLS, `MicrogridEnv`, baselines, GF1 | 14 Dec | Atharva, Yash, Advait, Gagandeep |
+| 3 | [Controllers and scheduling](03-controllers-and-scheduling.md): demand response, power factor, ageing, LP, stochastic and deterministic MPC, oracle, unit commitment, cached and persistence-weather forecasts, PPO/SAC, explanations, **production jobs and job schedulers**, actions feed, comparison | 4 Jan | Yash, Advait, Atharva, Harsh |
+| 4 | [API and dashboard](04-api-and-dashboard.md): API, **live mode** with stress-test events, demo sign-in, approvals, EMS screens, browser tests, backup recording, offline Docker | 25 Jan | Krishna, Harsh, Karan (UI polish) |
+| 5 | [Studies, ethics, course pack](05-studies-ethics-course.md): GF1, MB1, VU1, MS1, UC1, DR1, FS1, CY1, EJ1 (MB2 stretch); report, deck, demo, runbook, roadmap, peer questions, GenAI disclosure | 18 Jan (studies), 6 Feb (pack) | Gagandeep, Advait, Atharva, Yash, Harsh |
 
 ## What changed from v1 (17 November)
 
@@ -33,4 +33,4 @@ plans, each leaving the repository working and tested. Nothing has been executed
 - macOS: run `chflags nohidden .venv/lib/python3.12/site-packages/*.pth` after every `uv sync` (Plan 1).
 - Downloads (UCI, Open-Meteo, optional HIPE ~1.4 GB) and multi-hour runs (RL training, MB1, VU1, MS1): announce first
   and run in the background.
-- Names of Members 4–7 are still missing.
+- Nobody pushes to `main`: every change is a pull request approved by another member.

@@ -1,0 +1,39 @@
+name: assign-tasks
+# Assigns each member's labelled issues once they have accepted the collaborator invitation.
+# GitHub notifies people when an issue is assigned to them.
+on:
+  schedule: [{ cron: "17 * * * *" }]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/team.json"]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  assign:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const team = require(`${process.env.GITHUB_WORKSPACE}/.github/team.json`);
+            const { owner, repo } = context.repo;
+            for (const m of team.members) {
+              if (!m.github) { core.info(`${m.name}: no GitHub username yet`); continue; }
+              try {
+                await github.rest.issues.checkUserCanBeAssigned({ owner, repo, assignee: m.github });
+              } catch (e) {
+                core.info(`${m.github}: not a collaborator yet (invitation not accepted)`);
+                continue;
+              }
+              const issues = await github.paginate(github.rest.issues.listForRepo,
+                { owner, repo, state: "open", labels: m.label, per_page: 100 });
+              for (const i of issues) {
+                if (i.pull_request) continue;
+                if ((i.assignees || []).some((a) => a.login.toLowerCase() === m.github.toLowerCase())) continue;
+                await github.rest.issues.addAssignees({ owner, repo, issue_number: i.number, assignees: [m.github] });
+                core.info(`assigned #${i.number} to ${m.github}`);
+              }
+            }

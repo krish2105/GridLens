@@ -9,7 +9,7 @@
 **Tech Stack:** OR-Tools (GLOP, SCIP), stable-baselines3 + PyTorch (training only), NumPy, Gymnasium, pytest.
 
 **Spec:** `docs/spec/gridlens-design.md` §4.4, §5.4–§5.5, §6, §9.2. **Requires:** Plans 1 and 2 merged.
-**Owners:** Yash (Tasks 1–3, 11), Member 5 (Tasks 4–6, 12, 15), Atharva (Tasks 7, 13), Member 4 (Tasks 8–9), Member 6 (Tasks 10, 14).
+**Owners:** Yash Petkar (Tasks 1–3, 11), Advait Dalvi (Tasks 4–6, 12, 15), Atharva Soundankar (Tasks 7, 13), Harsh Verma (Tasks 8–10, 14).
 
 ## Global Constraints
 

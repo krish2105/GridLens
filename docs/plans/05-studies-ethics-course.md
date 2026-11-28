@@ -9,7 +9,7 @@
 **Tech Stack:** Python (NumPy, pandas, multiprocessing), the Plans 2–3 packages, Markdown documents rendered by the web app and exported to PDF/PPTX by the team.
 
 **Spec:** `docs/spec/gridlens-design.md` §7, §9, §12, §13. **Requires:** Plans 1–3 for Tasks 1–8; Plan 4 for the course pack's demo.
-**Owners:** Member 7 (Tasks 1, 2, 5, 9), Atharva (Task 3), Yash (Task 4), Member 5 (Tasks 6–8), Member 4 (RL arms of Task 2).
+**Owners:** Gagandeep (Tasks 1, 2, 5, 9), Atharva Soundankar (Tasks 3, 6), Yash Petkar (Task 4), Advait Dalvi (Tasks 7, 8), Harsh Verma (RL arms of Task 2).
 
 ## Global Constraints
 
@@ -835,7 +835,7 @@ mean job shift), add `DATA_KIND` and `FIELDS`, regenerate course metrics, commit
   `rehearsal-log.md`, `ai-use-statement.md`, `references.md`
 - Update: `docs/course/genai-prompts.md`, `CONTRIBUTIONS.md`, `README.md` (results table from `docs/course/metrics.md`)
 
-- [ ] **Step 1: `final-report.md` skeleton with owners and word budgets** (member numbers as in `docs/TEAM_PLAN.md`)
+- [ ] **Step 1: `final-report.md` skeleton with owners and word budgets** (1 Krishna, 2 Atharva, 3 Yash, 4 Harsh, 5 Advait, 6 Karan, 7 Gagandeep)
 
 1. Executive summary (300) — all, edited by 7.
 2. The challenge: the park, costs, power quality, outages (500) — 7.
@@ -870,7 +870,7 @@ schedule, 4 steps/s → point at SoC, power flow, actions feed (a job starting, 
 pause at 14:00 during a demand-response event and read the Why panel → resume, hand the keyboard to a peer: B, C, M or
 D at any moment → islanding, frequency nadir, UFLS stages, shed log with reasons, diesel emergency start, job held →
 Scheduling: earliest vs greedy vs MILP Gantt and the approval → Impact vs no battery → Benchmarks: MB1 and VU1 cards
-with CIs. Backup: the recorded video (Plan 4 Task 7).
+with CIs. Backup: the recorded video (Plan 4 Task 9).
 Runbook: the 25 most likely questions, each with a one-paragraph answer and the screen or study that proves it
 ("Why not just use the rule?", "Is your RL overfitted?", "What if the forecast is wrong?" (VU1, persistence weather),
 "Who decides which factory loses power?", "Is any of this real data?", "What if someone hacks the irradiance feed?",
