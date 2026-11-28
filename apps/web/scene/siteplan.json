@@ -1,0 +1,30 @@
+{
+  "halfSize": [110, 80],
+  "bus": { "x": 10, "z": 10 },
+  "tenants": [
+    { "id": "T1", "name": "Melt shop", "building": { "x": -55, "z": -35, "w": 60, "d": 26, "h": 14 }, "pvRoof": true },
+    { "id": "T2", "name": "Rolling mill", "building": { "x": -55, "z": 0, "w": 60, "d": 26, "h": 12 }, "pvRoof": true },
+    { "id": "T3", "name": "Plate finishing", "building": { "x": -55, "z": 35, "w": 60, "d": 26, "h": 11 }, "pvRoof": true },
+    { "id": "T4", "name": "Coil packaging", "building": { "x": 20, "z": -45, "w": 30, "d": 18, "h": 8 }, "pvRoof": false },
+    { "id": "T5", "name": "Warehouse and offices", "building": { "x": 20, "z": 50, "w": 30, "d": 16, "h": 7 }, "pvRoof": false }
+  ],
+  "battery": { "id": "BESS_01", "box": { "x": 15, "z": 10, "w": 12.2, "d": 2.5, "h": 2.9 } },
+  "gensets": [
+    { "id": "DG_1", "box": { "x": 45, "z": 0, "w": 6, "d": 2.4, "h": 2.6 } },
+    { "id": "DG_2", "box": { "x": 45, "z": 8, "w": 6, "d": 2.4, "h": 2.6 } }
+  ],
+  "substation": { "id": "SUB_01", "box": { "x": 85, "z": 10, "w": 20, "d": 16, "h": 6 } },
+  "controlRoom": { "id": "CR_01", "box": { "x": 20, "z": 30, "w": 14, "d": 10, "h": 4 } },
+  "cables": [
+    { "id": "pv", "from": "PV", "to": "BUS" },
+    { "id": "battery", "from": "BESS_01", "to": "BUS" },
+    { "id": "grid", "from": "SUB_01", "to": "BUS" },
+    { "id": "DG_1", "from": "DG_1", "to": "BUS" },
+    { "id": "DG_2", "from": "DG_2", "to": "BUS" },
+    { "id": "T1", "from": "BUS", "to": "T1" },
+    { "id": "T2", "from": "BUS", "to": "T2" },
+    { "id": "T3", "from": "BUS", "to": "T3" },
+    { "id": "T4", "from": "BUS", "to": "T4" },
+    { "id": "T5", "from": "BUS", "to": "T5" }
+  ]
+}

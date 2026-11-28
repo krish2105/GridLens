@@ -1,0 +1,11 @@
+[
+  { "id": "park", "position": [140, 110, 150], "target": [0, 0, 5], "fov": 35 },
+  { "id": "pv", "position": [-10, 40, -70], "target": [-55, 12, -10], "fov": 40 },
+  { "id": "battery", "position": [35, 12, 30], "target": [15, 1.5, 10], "fov": 35 },
+  { "id": "gensets", "position": [65, 10, 25], "target": [45, 1.3, 4], "fov": 35 },
+  { "id": "substation", "position": [110, 25, 45], "target": [85, 3, 10], "fov": 35 },
+  { "id": "control_room", "position": [40, 15, 55], "target": [20, 2, 30], "fov": 35 },
+  { "id": "hero_left_space", "position": [60, 90, 170], "target": [-40, 0, 0], "fov": 35 },
+  { "id": "cover_portrait", "position": [0, 220, 120], "target": [0, 0, 10], "fov": 30 },
+  { "id": "iso_overview", "position": [150, 150, 150], "target": [0, 0, 0], "fov": 30, "orthographic": true }
+]
