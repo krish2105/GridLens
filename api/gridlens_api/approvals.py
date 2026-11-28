@@ -41,8 +41,9 @@ def payload_hash(payload: dict) -> str:
 def prepare(user: dict, kind: str, payload: dict, reason: str, ttl_minutes: int = 120) -> dict:
     if kind not in KINDS:
         raise ValueError(f"unknown request kind {kind}")
-    req = {"id": uuid.uuid4().hex, "kind": kind, "payload": payload, "payload_hash": payload_hash(payload),
-           "reason": reason, "status": "pending", "requested_by": user["email"], "decided_by": None,
+    req = {"id": uuid.uuid4().hex, "workspace": user.get("workspace", "demo"), "kind": kind, "payload": payload,
+           "payload_hash": payload_hash(payload), "reason": reason, "status": "pending", "requested_by": user["email"],
+           "decided_by": None,
            "created_at": datetime.now(UTC).isoformat(),
            "expires_at": (datetime.now(UTC) + timedelta(minutes=ttl_minutes)).isoformat()}
     with _lock:
@@ -56,7 +57,8 @@ def decide(user: dict, request_id: str, approve: bool, expected_hash: str) -> di
     with _lock:
         items = _load()
         req = next((r for r in items if r["id"] == request_id), None)
-        if req is None:
+        # A request from another workspace is reported as not found.
+        if req is None or req.get("workspace", "demo") != user.get("workspace", "demo"):
             raise KeyError(request_id)
         if req["requested_by"] == user["email"]:
             raise PermissionError("the requester cannot decide their own request")
@@ -74,8 +76,9 @@ def decide(user: dict, request_id: str, approve: bool, expected_hash: str) -> di
         return req
 
 
-def list_requests() -> list[dict]:
-    return sorted(_load(), key=lambda r: r["created_at"], reverse=True)
+def list_requests(workspace: str | None = None) -> list[dict]:
+    items = [r for r in _load() if workspace is None or r.get("workspace", "demo") == workspace]
+    return sorted(items, key=lambda r: r["created_at"], reverse=True)
 
 
 def approved_schedule(site: str, date: str) -> dict | None:

@@ -12,7 +12,7 @@ from typing import Literal
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from . import approvals, auth, studies
+from . import approvals, audit, auth, store, studies
 
 log = logging.getLogger("gridlens")
 
@@ -73,30 +73,57 @@ def me(user=Depends(read)):
     return user
 
 
+def _audit(user: dict, action: str, payload: dict) -> None:
+    with store.session() as con:
+        audit.append(con, user["workspace"], user["email"], action, payload)
+
+
+@app.get("/api/workspaces/me")
+def my_workspace(user=Depends(read)):
+    with store.session() as con:
+        return {"id": user["workspace"], "name": store.workspace_name(con, user["workspace"]), "role": user["role"]}
+
+
+@app.get("/api/runs")
+def list_runs(user=Depends(read)):
+    with store.session() as con:
+        return store.list_runs(con, user["workspace"])
+
+
+@app.get("/api/audit")
+def get_audit(user=Depends(auth.need("approve"))):
+    with store.session() as con:
+        return {"entries": audit.entries(con, user["workspace"]), "verified": audit.verify(con, user["workspace"])}
+
+
 @app.get("/api/requests")
 def get_requests(user=Depends(read)):
-    return approvals.list_requests()
+    return approvals.list_requests(user["workspace"])
 
 
 @app.post("/api/requests")
 def post_request(body: RequestIn, user=Depends(auth.need("request"))):
     try:
-        return approvals.prepare(user, body.kind, body.payload, body.reason)
+        req = approvals.prepare(user, body.kind, body.payload, body.reason)
     except ValueError as exc:
         _bad(exc)
+    _audit(user, "request.created", {"id": req["id"], "kind": req["kind"], "payload_hash": req["payload_hash"]})
+    return req
 
 
 @app.post("/api/requests/{request_id}/{decision}")
 def decide(request_id: str, decision: Literal["approve", "reject"], body: DecisionIn,
            user=Depends(auth.need("approve"))):
     try:
-        return approvals.decide(user, request_id, decision == "approve", body.payload_hash)
+        req = approvals.decide(user, request_id, decision == "approve", body.payload_hash)
     except PermissionError as exc:
         _bad(exc, 403)
     except KeyError as exc:
         _bad(exc, 404)
     except ValueError as exc:
         _bad(exc, 409)
+    _audit(user, f"request.{req['status']}", {"id": req["id"], "payload_hash": req["payload_hash"]})
+    return req
 
 
 @app.get("/api/studies")
