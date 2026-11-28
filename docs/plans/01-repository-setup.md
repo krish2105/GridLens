@@ -5,13 +5,14 @@
 **Goal:** A lean, tested GridLens repository that every later plan builds on: Python packages, tooling, CI, the study
 registry and course-metrics generator, reused SupplyLens metrics code, and the project documents.
 
-**Architecture:** One uv-managed Python 3.12 project with five packages (`ml`, `sim`, `optimisation`, `control`, `api`)
+**Architecture:** One uv-managed Python 3.12 project with six packages (`ml`, `sim`, `optimisation`, `control`, `api`, `copilot`)
 and file-based storage; no database. Tests in `tests/` never touch a network or a database. SupplyLens is used only as a
 read-only source of a few files.
 
 **Tech Stack:** uv, Python 3.12, pytest, ruff, GitHub Actions, pip-audit.
 
-**Spec:** `docs/spec/gridlens-design.md` §3, §11, §12. **Owner:** Krishna Mathur.
+**Spec:** `docs/spec/gridlens-design.md` §3, §11, §12. **Owner:** Krishna Mathur (second reviewer: Gagandeep).
+**Build model (v3):** core code, built task by task with tests first; each task's owner reviews and approves its pull request, runs it and writes `docs/owners/p1-t<task>.md` (150 words: what it does, how it is tested, one known limitation).
 
 ## Global Constraints
 
@@ -28,7 +29,7 @@ read-only source of a few files.
 | File | Purpose |
 |---|---|
 | `pyproject.toml`, `uv.lock`, `.gitignore`, `.python-version` | project and tooling |
-| `{ml/gridlens_ml,sim/gridlens_sim,optimisation/gridlens_opt,control/gridlens_control,api/gridlens_api}/__init__.py` | packages |
+| `{ml/gridlens_ml,sim/gridlens_sim,optimisation/gridlens_opt,control/gridlens_control,api/gridlens_api,copilot/gridlens_copilot}/__init__.py` | packages |
 | `ml/gridlens_ml/metrics.py`, `ml/gridlens_ml/lazy.py` | forecast metrics (from SupplyLens) |
 | `evaluations/__init__.py`, `evaluations/study_registry.json` | study registry |
 | `scripts/course_metrics.py` | writes `docs/course/metrics.md` and `.json` from the registry |
@@ -51,7 +52,8 @@ import importlib
 import pytest
 
 
-@pytest.mark.parametrize("name", ["gridlens_ml", "gridlens_sim", "gridlens_opt", "gridlens_control", "gridlens_api"])
+@pytest.mark.parametrize("name", ["gridlens_ml", "gridlens_sim", "gridlens_opt", "gridlens_control", "gridlens_api",
+                                  "gridlens_copilot"])
 def test_package_imports(name):
     assert importlib.import_module(name) is not None
 ```
@@ -98,6 +100,7 @@ packages = [
   "optimisation/gridlens_opt",
   "control/gridlens_control",
   "api/gridlens_api",
+  "copilot/gridlens_copilot",
 ]
 
 [tool.pytest.ini_options]
@@ -113,7 +116,8 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B", "S", "RUF100"]
 ignore = ["B008", "E741", "E702", "S101"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["gridlens_ml", "gridlens_sim", "gridlens_opt", "gridlens_control", "gridlens_api", "evaluations"]
+known-first-party = ["gridlens_ml", "gridlens_sim", "gridlens_opt", "gridlens_control", "gridlens_api", "gridlens_copilot",
+                     "evaluations"]
 ```
 
 `.gitignore`:
@@ -142,10 +146,11 @@ private/
 ```
 
 ```bash
-for p in ml/gridlens_ml sim/gridlens_sim optimisation/gridlens_opt control/gridlens_control api/gridlens_api; do
+for p in ml/gridlens_ml sim/gridlens_sim optimisation/gridlens_opt control/gridlens_control api/gridlens_api \
+         copilot/gridlens_copilot; do
   mkdir -p "$p" && : > "$p/__init__.py"
 done
-mkdir -p tests evaluations scripts config docs/course artifacts/experiments
+mkdir -p tests evaluations scripts config docs/course docs/owners docs/ops docs/kb artifacts/experiments
 ```
 
 - [ ] **Step 3: Install and run**
@@ -482,13 +487,17 @@ agrees it and dates it.
 
 | # | Member | Area | Agreed (date) |
 |---|---|---|---|
-| 1 | Krishna Mathur | lead, repository, API and integration | |
-| 2 | Atharva Soundankar | data, forecasting, UC1/DR1/EJ1 studies | |
-| 3 | Yash Petkar | simulator, jobs in the environment, fairness | |
-| 4 | Harsh Verma | deep RL, explanations, web app build | |
-| 5 | Advait Dalvi | optimisation: MPC, unit commitment, job scheduling | |
-| 6 | Karan | UI polish only (no backend) | |
-| 7 | Gagandeep | evaluation, ethics, report lead | |
+| 1 | Krishna Mathur | lead and integration; owns repository, API, workspaces, hosting, security, copilot tools and agent | |
+| 2 | Atharva Soundankar | data, forecasting, tariffs, bring-your-own-site; studies GF1, GF2, UC1, DR1, EJ1 | |
+| 3 | Yash Petkar | simulator, jobs, fleet charging, reconnection, alarms and procedures; studies FS1, TP1 | |
+| 4 | Harsh Verma | deep RL, explanations, web app, operator screens and usability study UX1, copilot retrieval and panel | |
+| 5 | Advait Dalvi | optimisation: MPC, unit commitment, job scheduling, OpenADR; studies VU1, MS1, SA1 | |
+| 6 | Karan | report and deck only: deck design and assembly, limitations section, references, rehearsal timing | |
+| 7 | Gagandeep | evaluation, ethics, report lead; studies MB1, CY1, CP1; research framing, business case, pitch video | |
+
+How the code was written: the core code (Plans 1–4, 6, 7) was built by the lead with a GenAI coding assistant, test
+first, one pull request per task; the owner named in each issue reviewed and approved it, ran it and wrote the note in
+`docs/owners/`. Studies were run and interpreted by their owners. See `docs/course/ai-use-statement.md`.
 
 ## Meeting log
 

@@ -14,8 +14,11 @@ header; it is labelled local-only.
 **Tech Stack:** FastAPI, Starlette streaming, itsdangerous, Next.js 16, React 19, ECharts 6, TanStack Query, next-themes,
 Playwright with axe, Docker Compose.
 
-**Spec:** `docs/spec/gridlens-design.md` §8, §9. **Requires:** Plans 1–3. **Owners:** Krishna Mathur (Tasks 1–4, 8), Harsh Verma (Tasks 5–7: web app build, screens, browser journeys),
-Karan (Task 9: UI polish only — no backend or API work).
+**Spec:** `docs/spec/gridlens-design.md` §8, §9. **Requires:** Plans 1–3. **Owners:** Krishna Mathur (Tasks 1–4, 8; second
+reviewer Harsh), Harsh Verma (Tasks 5–7: web app build, screens, browser journeys; Task 9: operator-screen polish and
+usability study UX1), Gagandeep (Task 10: landing page copy, screenshots, pitch video, backup recording).
+**Build model (v3):** core code, built task by task with tests first; each task's owner reviews and approves its pull
+request, runs it and writes `docs/owners/p4-t<task>.md`.
 
 ## Global Constraints
 
@@ -1296,7 +1299,7 @@ git add apps/web && git commit -m "Add EMS screens: live, compare, scheduling, f
 ### Task 7: Browser journeys
 
 **Files:** `apps/web/playwright.config.ts`, `apps/web/e2e/live.spec.ts`, `apps/web/e2e/approvals.spec.ts`.
-(The accessibility checks and the backup recording are Karan's, in Task 9.)
+(The accessibility checks are in Task 9; the screenshots and the backup recording are in Task 10.)
 
 - [ ] **Step 1: Configure Playwright to start both servers**
 
@@ -1405,15 +1408,13 @@ git add -A && git commit -m "Add the offline Docker demo, runbook and web CI"
 ```
 Mark Plan 4 done in `PROJECT_STATUS.md`.
 
-### Task 9: UI polish (Karan — frontend only)
+### Task 9: Operator-screen polish and usability study UX1 (v3; owner Harsh)
 
-Karan works only in `apps/web` on look, layout, states and accessibility. No changes under `api/`, `sim/`, `control/`,
-`optimisation/`, `ml/` or `evaluations/`, and no new API endpoints; if a screen needs data the API does not give, open
-an issue for Harsh or Krishna. Every pull request is reviewed by Harsh. Start once Task 6 screens exist (from 5 Jan);
-before that, prepare a style guide and mock-ups.
+Look, layout, states and accessibility of every screen, in the high-performance HMI style of spec §8.1, then a small
+usability study. Front-end only (`apps/web`); data the screens need comes from the API tasks.
 
-**Files:** `apps/web/app/globals.css`, `apps/web/components/*.tsx` (markup and styles only), `apps/web/e2e/a11y.spec.ts`,
-`apps/web/e2e/screenshots.spec.ts`, `apps/web/e2e/demo-recording.spec.ts`, `docs/course/screenshots/`.
+**Files:** `apps/web/app/globals.css`, `apps/web/components/*.tsx`, `apps/web/e2e/a11y.spec.ts`,
+`docs/ui-style-guide.md`, `evaluations/ux1_usability_study.py`, `docs/course/ux1/`.
 
 - [ ] **Step 1: Style guide** — one page `docs/ui-style-guide.md`: teal/slate colour tokens, type scale, spacing scale,
   card and table density, icon set (lucide), provenance badge style (observed / simulated / assumed), chart palette for
@@ -1444,14 +1445,37 @@ before that, prepare a style guide and mock-ups.
     }
   }
   ```
-- [ ] **Step 6: Screenshots for the report and deck** — `e2e/screenshots.spec.ts` saves every screen in both themes at
-  1440 × 900 into `docs/course/screenshots/` (file names `<screen>-<theme>.png`).
-- [ ] **Step 7: Backup demo recording** — `e2e/demo-recording.spec.ts`: the demo script (Plan 5 Task 9) as one test
-  with `test.use({ video: "on" })`; keep the video from `test-results/` as the fallback for presentation day.
+- [ ] **Step 6: High-performance HMI pass** — grey neutral surfaces; colour reserved for abnormal states and alarm
+  priorities (P1 red, P2 orange, P3 yellow, P4 blue, each also shown by shape and text, never colour alone); trends
+  with target bands next to every key value (SoC, frequency, power factor, import vs limit); the alarm list (Plan 6
+  Task 4) docked on the Live screen with acknowledge buttons; one visual language across screens.
+- [ ] **Step 7: Usability study UX1** — 5 participants (classmates outside Group 2), three tasks: (a) find why a
+  tenant was shed and by which rule, (b) approve a moved production schedule, (c) respond to a P1 alarm during the
+  blackout stress test. Record success, time and errors per task and the 10-item System Usability Scale; consent note,
+  no names stored. `evaluations/ux1_usability_study.py` reads `docs/course/ux1/responses.csv` and writes the SUS mean
+  with a bootstrap CI and per-task success; register UX1. Fix the top three problems found, then re-test one task.
 - [ ] **Step 8: Run and open the pull request**
   ```bash
   cd apps/web && npm run lint && npx tsc --noEmit && npx playwright test --project desktop --project mobile && cd -
   ```
+
+
+### Task 10: Landing page, screenshots, pitch video and backup recording (v3; owner Gagandeep)
+
+**Files:** `apps/web/app/welcome/page.tsx` (route `/welcome`, built in the core from Gagandeep's copy), `docs/course/landing-copy.md`,
+`apps/web/e2e/screenshots.spec.ts`, `apps/web/e2e/demo-recording.spec.ts`, `docs/course/screenshots/`,
+`docs/course/pitch-video.md`.
+
+- [ ] **Step 1: Landing copy** — `landing-copy.md`: one-line value proposition, three benefits each tied to a study
+  number from `docs/course/metrics.md` (labelled simulated), who it is for, "Try the demo" and "Upload your site" calls
+  to action, a data and limitations note. The page renders this copy and pings `/api/health` (Plan 6 Task 5).
+- [ ] **Step 2: Screenshots for the report and deck** — `e2e/screenshots.spec.ts` saves every screen in both themes at
+  1440 × 900 into `docs/course/screenshots/` (file names `<screen>-<theme>.png`).
+- [ ] **Step 3: Backup demo recording** — `e2e/demo-recording.spec.ts`: the demo script (Plan 5 Task 9) as one test
+  with `test.use({ video: "on" })`; keep the video from `test-results/` as the fallback for presentation day.
+- [ ] **Step 4: Pitch video (90 seconds)** — script in `pitch-video.md` (problem, live stress test, copilot answer
+  with a citation, results with CIs, roadmap); screen-recorded from the hosted demo; used as the deck's opener.
+- [ ] **Step 5: Run and open the pull request** — `cd apps/web && npx playwright test --project desktop && cd -`.
 
 ## Done when
 
