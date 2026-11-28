@@ -26,3 +26,22 @@ def test_requester_cannot_approve_and_the_hash_must_match():
     done = approvals.decide(ap, req["id"], True, req["payload_hash"])
     assert done["status"] == "approved"
     assert approvals.approved_schedule("demo", "2018-11-05") == {"T2-J1": 60}
+
+
+def test_studies_come_from_the_registry_and_committed_metrics(tmp_path, monkeypatch):
+    import json
+
+    from gridlens_api import studies
+
+    (tmp_path / "evaluations").mkdir()
+    (tmp_path / "evaluations" / "study_registry.json").write_text(json.dumps({"about": "t", "experiments": {
+        "GF1-20261210T000000Z": {"status": "current", "headline": "h", "notes": ""},
+        "MB1-20261211T000000Z": {"status": "exploratory", "headline": None, "notes": ""}}}))
+    run = tmp_path / "artifacts" / "experiments" / "GF1-20261210T000000Z"
+    run.mkdir(parents=True)
+    (run / "metrics.json").write_text(json.dumps({"test": {"mae": 1.5}}))
+    monkeypatch.setattr(studies, "ROOT", tmp_path)
+    out = studies.list_studies()
+    assert [s["study"] for s in out] == ["GF1", "MB1"]
+    assert out[0]["metrics"] == {"test": {"mae": 1.5}} and out[0]["status"] == "current"
+    assert out[1]["metrics"] is None
