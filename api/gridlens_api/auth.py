@@ -19,7 +19,9 @@ _DEV_SECRET = secrets.token_hex(32)
 
 
 def _serializer() -> URLSafeTimedSerializer:
-    return URLSafeTimedSerializer(os.environ.get("GRIDLENS_SESSION_SECRET") or _DEV_SECRET, salt="gridlens-session")
+    return URLSafeTimedSerializer(
+        os.environ.get("GRIDLENS_SECRET") or os.environ.get("GRIDLENS_SESSION_SECRET") or _DEV_SECRET,
+        salt="gridlens-session")
 
 
 def users() -> list[dict]:

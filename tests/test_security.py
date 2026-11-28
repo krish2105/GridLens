@@ -11,7 +11,8 @@ H = {"X-Requested-With": "gridlens"}
 @pytest.fixture(autouse=True)
 def var_dir(tmp_path, monkeypatch):
     monkeypatch.setenv("GRIDLENS_VAR_DIR", str(tmp_path))
-    monkeypatch.delenv("GRIDLENS_MODE", raising=False)
+    for k in ("GRIDLENS_MODE", "GRIDLENS_SECRET", "GRIDLENS_SESSION_SECRET"):
+        monkeypatch.delenv(k, raising=False)
 
 
 @pytest.mark.parametrize("path", ["/api/health", "/api/me", "/api/nope"])
@@ -25,6 +26,7 @@ def test_every_api_response_carries_the_security_headers(path):
 
 def test_hosted_mode_adds_hsts_and_secure_cookies(monkeypatch):
     monkeypatch.setenv("GRIDLENS_MODE", "hosted")
+    monkeypatch.setenv("GRIDLENS_SECRET", "s" * 32)
     c = TestClient(app, base_url="https://testserver")
     assert c.get("/api/health").headers["strict-transport-security"].startswith("max-age=")
     cookie = c.post("/api/auth/login", json={"email": "viewer@gridlens.local"}, headers=H).headers["set-cookie"]
