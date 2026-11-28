@@ -26,11 +26,11 @@ export type ParkCanvasProps = {
   plan: SitePlan; state: SceneState; register: Register; initialShot?: string; playing?: boolean;
   selected?: string; onSelect?: (id: string) => void; clock?: () => number; still?: boolean;
   controls?: RefObject<CameraControls | null>; onContextLost?: () => void; dpr?: [number, number];
-  preserve?: boolean; background?: boolean; dark?: boolean;
+  preserve?: boolean; background?: boolean; dark?: boolean; drift?: boolean;
 };
 
 export default function ParkCanvas({ plan, state, register, initialShot = "park", playing = false, selected, onSelect,
-  clock, still, controls, onContextLost, dpr = [1, 1.5], preserve = false, background = true, dark = false }: ParkCanvasProps) {
+  clock, still, controls, onContextLost, dpr = [1, 1.5], preserve = false, background = true, dark = false, drift = false }: ParkCanvasProps) {
   const s = shot(initialShot);
   const c = colors(register, dark);
   const own = useRef<CameraControls | null>(null);
@@ -38,8 +38,10 @@ export default function ParkCanvas({ plan, state, register, initialShot = "park"
   const lost = useRef(onContextLost);
   useEffect(() => { lost.current = onContextLost; }, [onContextLost]);
   return (
-    <Canvas shadows dpr={dpr} frameloop={playing ? "always" : "demand"}
-      camera={{ position: s.position, fov: s.fov, near: 1, far: 2000 }}
+    <Canvas shadows="percentage" dpr={dpr} frameloop={playing ? "always" : "demand"} orthographic={!!s.orthographic}
+      // an orthographic shot is the flat isometric cutaway for explanatory slides
+      camera={s.orthographic ? { position: s.position, zoom: 4, near: -2000, far: 2000 }
+        : { position: s.position, fov: s.fov, near: 1, far: 2000 }}
       gl={{ preserveDrawingBuffer: preserve, antialias: true, alpha: !background }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping;
@@ -55,9 +57,16 @@ export default function ParkCanvas({ plan, state, register, initialShot = "park"
       <CameraControls ref={ref} makeDefault minDistance={20} maxDistance={420} minPolarAngle={0.2}
         maxPolarAngle={Math.PI / 2.3} />
       <InitialTarget target={s.target} controls={ref} position={s.position} />
+      {drift && <Drift controls={ref} />}
       <Ready />
     </Canvas>
   );
+}
+
+/** A slow camera drift for the landing hero: about one degree a second, never a spin. */
+function Drift({ controls }: { controls: RefObject<CameraControls | null> }) {
+  useFrame((_, dt) => { controls.current?.rotate(dt * 0.017, 0, false); });
+  return null;
 }
 
 function InitialTarget({ target, position, controls }: {

@@ -23,6 +23,7 @@ export default defineConfig({
     {
       command: process.env.CI ? "npm run build && npm run start" : "npm run dev",
       url: "http://localhost:3100/login",
+      env: { NEXT_PUBLIC_ENABLE_STILLS: "1" },          // the still-export route, for tests and the stills script
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },

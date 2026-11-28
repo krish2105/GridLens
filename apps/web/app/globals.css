@@ -104,3 +104,5 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   :root, .dark { --bg: #fff; --surface: #fff; --ink: #000; --muted: #333; --line: #bbb; }
   nav, .no-print { display: none !important; }
 }
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
