@@ -18,7 +18,12 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "pytest-timeout", "ruff"]
+dev = [
+    "cyclonedx-bom>=9.0.0",
+    "pytest",
+    "pytest-timeout",
+    "ruff",
+]
 
 [build-system]
 requires = ["hatchling"]

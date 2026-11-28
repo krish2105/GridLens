@@ -15,3 +15,7 @@ jobs:
         run: |
           uv export --frozen --all-groups --no-hashes --no-emit-project | sed 's/+cpu//' > /tmp/requirements.txt
           uvx pip-audit --requirement /tmp/requirements.txt --no-deps --disable-pip --strict
+      - name: software bill of materials (CycloneDX)
+        run: mkdir -p docs/security/sbom && uv run cyclonedx-py environment -o docs/security/sbom/python.cdx.json
+      - uses: actions/upload-artifact@v4
+        with: { name: sbom-python, path: docs/security/sbom/python.cdx.json }

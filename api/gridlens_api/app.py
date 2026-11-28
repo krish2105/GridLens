@@ -12,7 +12,7 @@ from typing import Literal
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from . import approvals, audit, auth, store, studies
+from . import approvals, audit, auth, security, store, studies
 
 log = logging.getLogger("gridlens")
 
@@ -24,6 +24,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="GridLens", version="0.1.0", lifespan=lifespan)
+security.install(app)
 read = auth.need("read")
 
 
@@ -57,7 +58,8 @@ def login(body: LoginIn, request: Request, response: Response):
         token = auth.login(body.email)
     except PermissionError as exc:
         _bad(exc, 403)
-    response.set_cookie(auth.COOKIE, token, httponly=True, samesite="strict", max_age=auth.MAX_AGE_S)
+    response.set_cookie(auth.COOKIE, token, httponly=True, samesite="strict", secure=security.hosted(),
+                        max_age=auth.MAX_AGE_S)
     return {"ok": True}
 
 
