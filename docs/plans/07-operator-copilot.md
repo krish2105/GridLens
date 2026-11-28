@@ -48,7 +48,7 @@ tasks: Gagandeep.
 | `copilot/gridlens_copilot/llm.py` | Ollama chat client, `FakeLLM`, recorded answers |
 | `copilot/gridlens_copilot/agent.py`, `validator.py` | agent loop and output validator |
 | `docs/kb/*.md` | team-written knowledge notes (grid-code excerpts paraphrased with sources, tariff notes) |
-| `api/gridlens_api/copilot.py`, `apps/web/components/Copilot*.tsx` | endpoint and side panel |
+| `api/gridlens_api/copilot.py`, `apps/web/components/Copilot*.tsx`, `apps/web/components/cited-answer.tsx` | endpoint and side panel (answer view adapted from SupplyLens's cited answer) |
 | `evaluations/copilot/{gold,redteam}.jsonl`, `evaluations/cp1_copilot_study.py` | study CP1 |
 | `tests/test_kb.py`, `test_copilot_tools.py`, `test_agent.py` | tests |
 
@@ -142,6 +142,9 @@ def test_injected_instruction_in_a_document_does_nothing(ctx, poisoned_kb):
 
 - `POST /api/copilot/ask` `{question, run_id?, k?}` (read role; proposals need operator) → `Answer` as JSON; rate
   limited (60/h); every question and answer audited (question text, citations, refused flag — not the full trace).
+- Answer view: adapt `components/cited-answer.tsx` (copied from SupplyLens in Plan 4 Task 5): post to
+  `/api/copilot/ask`; one paragraph per sentence with its citation chips; a refused answer shows "withheld" with the
+  reason, never as an answer; hosted mode shows "recorded answers"; the model name and latency under the answer.
 - Panel on the Live and Run screens: question box with three suggested questions for the current step, answer with
   citation chips (a run-step chip jumps to that step; a doc chip opens the chunk), "Sent for approval" card for
   proposals, a visible note "answers come from the run and the documents; the assistant cannot operate the park".

@@ -246,7 +246,9 @@ controller feasibility, scheduler windows, no forecast leakage, determinism; API
 (live run, blackout stress test, approval) with Playwright and axe. No database, no network in tests.
 
 ## 11. Reuse from SupplyLens (read-only source, commit `8a69923`)
-`ml/supplylens_ml/metrics.py` and `lazy.py`; chart, theme and UI components and global styles of `apps/web`; ruff and
+`ml/supplylens_ml/metrics.py` and `lazy.py`; chart, theme and UI components and global styles of `apps/web`; the
+error boundary and error screen (`safe-boundary.tsx`, `crash.tsx`), the connection banner, the role note and the
+cited-answer view (adapted for the copilot); ruff and
 pytest settings; CP-SAT/MILP patterns. Nothing else; SupplyLens and its live demo stay untouched.
 
 ## 12. Deliverables and delivery

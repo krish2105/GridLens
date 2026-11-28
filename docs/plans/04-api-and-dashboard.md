@@ -1049,7 +1049,9 @@ Set `"dev": "next dev -p 3100"` and `"start": "next start -p 3100"` in `package.
 
 ```bash
 R=../SupplyLens-reference
-for f in components/ui.tsx components/chart.tsx components/chart-impl.tsx components/chart-theme.ts app/globals.css lib/format.ts; do
+for f in components/ui.tsx components/chart.tsx components/chart-impl.tsx components/chart-theme.ts app/globals.css lib/format.ts \
+         components/safe-boundary.tsx components/crash.tsx components/connection-banner.tsx components/role-note.tsx \
+         components/cited-answer.tsx; do
   mkdir -p apps/web/$(dirname $f)
   git -C $R show 8a69923:apps/web/$f | sed 's/SupplyLens/GridLens/g; s/supplylens/gridlens/g' > apps/web/$f
 done
@@ -1057,6 +1059,22 @@ done
 Then: in `ui.tsx` remove the `./illustration` import and replace `EmptyState` uses with the plain `Empty` component; in
 `chart-impl.tsx` also register `GraphChart`, `GaugeChart` and `CustomChart` from `echarts/charts`; remove imports that
 do not resolve. Keep the teal/slate tokens in `globals.css`.
+
+The five extra files (added in v3, each read before copying) need these changes:
+- `safe-boundary.tsx` — none; wrap the stress panel, power flow and the copilot panel in `<SafeBoundary name="...">`
+  so one failing widget never takes the Live screen down.
+- `crash.tsx` — none beyond the rename (it also renames the reload key to `gridlens-stale-build-reload`); create
+  `app/error.tsx` and `app/global-error.tsx` that render `<Crash error={error} reset={reset} />` (the "Go to the
+  overview" link goes to the Live screen).
+- `connection-banner.tsx` — `lib/api.ts` (Step 3) exports `busySignal` (`subscribe`, `snapshot`; set for 5 s after a
+  429 response); change the waking text to "The hosted demo sleeps when idle; the first visit can take about a minute"
+  (Render's free tier, Plan 6 Task 5); mount it at the top of the layout with `waking` = the first `/api/me` request
+  still pending.
+- `role-note.tsx` — roles become `viewer`, `operator`, `approver` (`need: "operator" | "approver"`); replace `useMe`
+  with GridLens's `/api/me` query and show the "switch account" button for every demo-workspace account; use it under
+  each control a role cannot use (run, inject an event, request, approve).
+- `cited-answer.tsx` — kept as the pattern for the copilot answer; adapted in Plan 7 Task 4 (remove the
+  `lib/contract` and `intentKey` imports in this task so it compiles, and leave it unused until then).
 
 - [ ] **Step 3: Write `lib/api.ts` and `lib/live.ts`**
 
