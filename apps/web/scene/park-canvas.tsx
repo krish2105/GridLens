@@ -81,9 +81,16 @@ export default function ParkCanvas({ plan, state, register, initialShot = "park"
         maxPolarAngle={Math.PI / 2.3} />
       <InitialTarget target={s.target} controls={ref} position={s.position} />
       {drift && <Drift controls={ref} />}
+      {s.orthographic && <OrthoZoom controls={ref} zoom={zoom} />}
       <Ready />
     </Canvas>
   );
+}
+
+/** Keeps an orthographic shot's zoom in step with the size the page asks for (the hero fits the park to its stage). */
+function OrthoZoom({ controls, zoom }: { controls: RefObject<CameraControls | null>; zoom: number }) {
+  useEffect(() => { controls.current?.zoomTo(zoom, false); }, [controls, zoom]);
+  return null;
 }
 
 /** A slow camera drift for the landing hero: about one degree a second, never a spin. */

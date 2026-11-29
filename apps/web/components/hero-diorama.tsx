@@ -28,6 +28,7 @@ export function HeroDiorama() {
   const { resolvedTheme } = useTheme();
   const box = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [fit, setFit] = useState(3.6);                  // orthographic zoom that fits the island to its stage
   const [t, setT] = useState(54);
   const steps = useMemo(() => demoRun(), []);
 
@@ -35,7 +36,13 @@ export function HeroDiorama() {
     if (!ok || !box.current) return;
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
     io.observe(box.current);
-    return () => io.disconnect();
+    // the island is about 300 units wide and 170 tall in the isometric view: fill the stage, leaving a small margin
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      setFit(Math.max(1.5, Math.min(width / 300, height / 170)));
+    });
+    ro.observe(box.current);
+    return () => { io.disconnect(); ro.disconnect(); };
   }, [ok]);
 
   useEffect(() => {
@@ -66,16 +73,16 @@ export function HeroDiorama() {
   ];
 
   return (
-    <section className="relative flex h-screen min-h-[720px] flex-col items-center px-6 pt-16 text-center md:pt-20">
+    <section className="relative flex flex-col items-center px-6 pt-14 text-center md:pt-16">
       <p className="eyebrow">AI operations · industrial-park microgrids</p>
-      <h1 className="display mt-3 max-w-4xl text-[clamp(38px,5vw,72px)] leading-[1.02]">
+      <h1 className="display mt-3 max-w-4xl text-[clamp(34px,4.4vw,64px)] leading-[1.02]">
         AI runs the park&apos;s energy. People stay in charge.
       </h1>
-      <p className="mt-4 max-w-2xl text-lg text-muted">
+      <p className="mt-3 max-w-2xl text-base text-muted md:text-lg">
         Forecasts, scheduling and control every 15 minutes — and a copilot that explains each decision but can only
         propose. A person approves every change that affects a tenant.
       </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
+      <div className="relative z-10 mt-5 flex flex-wrap justify-center gap-3">
         <Link href="/login" className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 font-medium text-bg hover:opacity-90">
           Try the live demo <ArrowRight className="size-4" aria-hidden />
         </Link>
@@ -84,11 +91,12 @@ export function HeroDiorama() {
         </Link>
       </div>
 
-      <div ref={box} className="relative mt-6 w-full max-w-6xl flex-1">
+      {/* a tall, full-width stage, so the island is the largest thing on the screen */}
+      <div ref={box} className="relative -mt-2 h-[86vh] min-h-[560px] w-screen">
         {ok && visible ? (
           <div className="absolute inset-0 animate-[fade_1s_ease-out]" aria-hidden>
             <ParkCanvas plan={SITE} state={state} register="marketing" initialShot="iso_overview" background={false}
-              ground={false} zoom={2.7} drift playing clock={() => t} dark={dark}>
+              ground={false} zoom={fit} drift playing clock={() => t} dark={dark}>
               <PinTracker specs={pins} scope="hero" />
             </ParkCanvas>
             <PinLayer specs={pins} scope="hero" />
@@ -106,7 +114,7 @@ export function HeroDiorama() {
       </div>
 
       <section role="region" aria-label="Live readout"
-        className="absolute inset-x-0 bottom-10 z-10 mx-auto grid w-[min(100%-48px,56rem)] grid-cols-2 gap-3 md:grid-cols-4">
+        className="relative z-10 -mt-28 grid w-[min(100%,56rem)] grid-cols-2 gap-3 md:grid-cols-4">
         {tiles.map(([label, value, warn]) => (
           <div key={label} className="glass !rounded-2xl px-4 py-3 text-left">
             <p className="eyebrow">{label}</p>
@@ -114,7 +122,7 @@ export function HeroDiorama() {
           </div>
         ))}
       </section>
-      <p className="absolute inset-x-0 bottom-3 text-xs text-muted">Synthetic demo day · {POSTER_ALT.toLowerCase()} · {kw(r.load_kw)} load</p>
+      <p className="relative z-10 mb-6 mt-4 text-xs text-muted">Synthetic demo day · {POSTER_ALT.toLowerCase()} · {kw(r.load_kw)} load</p>
     </section>
   );
 }
