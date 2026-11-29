@@ -1,8 +1,6 @@
 "use client";
 import type { CameraControls } from "@react-three/drei";
-import { ArrowRight } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { demoRun } from "@/scene/demo-run";
@@ -20,7 +18,6 @@ export const POSTER_ALT = "Concept render of a fictional park, not a real instal
 
 /** One chapter per screen of scrolling: the playhead step and the camera shot it settles on. */
 const CHAPTERS = [
-  { t: 30, shot: "hero_left_space", eyebrow: "07:30 · morning", title: null, text: null },
   { t: 44, shot: "pv", eyebrow: "11:00 · solar", title: "The sun charges the battery.",
     text: "Rooftop solar covers part of the load; the surplus charges the battery instead of flowing back to the grid at a low price." },
   { t: 58, shot: "substation", eyebrow: "14:30 · storm", title: "The grid fails. The park keeps running.",
@@ -43,7 +40,15 @@ export function ScrollStory() {
   const wrap = useRef<HTMLDivElement>(null);
   const controls = useRef<CameraControls | null>(null);
   const [progress, setProgress] = useState(0);              // 0..CHAPTERS.length-1
+  const [near, setNear] = useState(false);                  // mount the 3D only when the story is near the screen
   const steps = useMemo(() => demoRun(), []);
+
+  useEffect(() => {
+    if (!ok || !wrap.current) return;
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "200px 0px" });
+    io.observe(wrap.current);
+    return () => io.disconnect();
+  }, [ok]);
 
   useEffect(() => {
     if (!ok) return;
@@ -88,9 +93,9 @@ export function ScrollStory() {
         {/* eslint-disable-next-line @next/next/no-img-element -- the dark-theme poster */}
         <img src="/3d/hero-poster-dark.png" alt={POSTER_ALT} width={1600} height={900}
           className="absolute inset-0 hidden size-full object-cover object-right dark:block" />
-        {ok && (
+        {ok && near && (
           <div className="absolute inset-0 animate-[fade_1.2s_ease-out]">
-            <ParkCanvas plan={SITE} state={state} register="marketing" initialShot="hero_left_space" playing
+            <ParkCanvas plan={SITE} state={state} register="marketing" initialShot="pv" playing
               clock={() => t} controls={controls} dark={resolvedTheme === "dark"} />
           </div>
         )}
@@ -98,33 +103,12 @@ export function ScrollStory() {
       </div>
 
       <div className="relative">
-        <section className="flex min-h-screen items-center px-6 md:px-16">
-          <div className="max-w-xl">
-            <p className="eyebrow">GridLens · course prototype</p>
-            <h1 className="display mt-3 text-[clamp(40px,5.4vw,76px)] leading-[1.02]">
-              Energy management for an industrial park, step by step.
-            </h1>
-            <p className="mt-5 max-w-lg text-lg text-muted">
-              Forecasts, scheduling and control for a microgrid of factories, solar, a battery and diesel units — with a
-              person approving every change that affects a tenant.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/login" className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 font-medium text-bg hover:opacity-90">
-                Try the live demo <ArrowRight className="size-4" aria-hidden />
-              </Link>
-              <Link href="/about" className="inline-flex h-11 items-center rounded-xl border border-line-strong px-5 font-medium hover:bg-surface-2">
-                How it works
-              </Link>
-            </div>
-            <p className="eyebrow mt-8">{ok ? "Scroll to play the day" : CHAPTERS[0].eyebrow}</p>
-          </div>
-        </section>
-        {CHAPTERS.slice(1).map((c, k) => {
-          const near = Math.max(0, 1 - Math.abs(progress - (k + 1)) * 1.6);
+        {CHAPTERS.map((c, k) => {
+          const focus = Math.max(0, 1 - Math.abs(progress - k) * 1.6);
           return (
             <section key={c.eyebrow} className="flex min-h-screen items-center px-6 md:px-16">
               <div className="card card-hover max-w-md p-7 transition-opacity duration-300"
-                style={{ opacity: ok ? 0.35 + 0.65 * near : 1 }}>
+                style={{ opacity: ok ? 0.35 + 0.65 * focus : 1 }}>
                 <p className="eyebrow !text-accent">{c.eyebrow}</p>
                 <h2 className="display mt-2 text-[clamp(26px,2.6vw,38px)] leading-tight">{c.title}</h2>
                 <p className="mt-3 text-muted">{c.text}</p>
