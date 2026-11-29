@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // no development badge: it would be captured in still exports and screenshot tests
+  devIndicators: false,
   partialPrefetching: true,
   turbopack: {
     rules: {
