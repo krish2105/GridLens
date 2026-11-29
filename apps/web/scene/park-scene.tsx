@@ -142,9 +142,9 @@ function FlowLine({ id, path, flow, color, fault, glow, clock, still }: {
   );
 }
 
-export function ParkScene({ plan, state, register, selected, onSelect, clock, still = false, dark = false }: {
+export function ParkScene({ plan, state, register, selected, onSelect, clock, still = false, dark = false, ground = true }: {
   plan: SitePlan; state: SceneState; register: Register; selected?: string; onSelect?: (id: string) => void;
-  clock?: () => number; still?: boolean; dark?: boolean;
+  clock?: () => number; still?: boolean; dark?: boolean; ground?: boolean;
 }) {
   const c = colors(register, dark);
   const tint = (id: string, base: string = c.building) => (id === selected ? c.select : base);
@@ -153,10 +153,18 @@ export function ParkScene({ plan, state, register, selected, onSelect, clock, st
   const lit = !state.blackout;
   return (
     <group name="park">
-      <mesh name="ground" rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[plan.halfSize[0] * 2, plan.halfSize[1] * 2]} />
-        <meshStandardMaterial color={c.ground} roughness={1} />
-      </mesh>
+      {ground ? (
+        <mesh name="ground" rotation-x={-Math.PI / 2} receiveShadow>
+          <planeGeometry args={[plan.halfSize[0] * 2, plan.halfSize[1] * 2]} />
+          <meshStandardMaterial color={c.ground} roughness={1} />
+        </mesh>
+      ) : (
+        // a thick slab, so the park reads as a floating diorama
+        <mesh name="ground" position={[0, -3, 0]} receiveShadow castShadow>
+          <boxGeometry args={[plan.halfSize[0] * 2, 6, plan.halfSize[1] * 2]} />
+          <meshStandardMaterial color={c.ground} roughness={1} />
+        </mesh>
+      )}
       <mesh name="road" rotation-x={-Math.PI / 2} position={[plan.bus.x - 5, 0.02, 0]} receiveShadow>
         <planeGeometry args={[8, plan.halfSize[1] * 2]} />
         <meshStandardMaterial color={c.road} roughness={1} />

@@ -4,6 +4,8 @@ import { expect, test } from "@playwright/test";
 //   STILLS=1 npx playwright test e2e/stills.spec.ts
 // Each file is "Concept render of a fictional park" and needs no AI-image label.
 const SHOTS = [
+  { file: "public/3d/diorama.png", q: "shot=iso_overview&step=58&w=1600&h=900&register=marketing&bg=transparent&ground=slab&zoom=5" },
+  { file: "public/3d/diorama-dark.png", q: "shot=iso_overview&step=58&w=1600&h=900&register=marketing&bg=transparent&ground=slab&zoom=5&theme=dark" },
   { file: "public/3d/hero-poster.png", q: "shot=hero_left_space&step=30&w=1600&h=900&register=marketing" },
   { file: "public/3d/hero-poster-dark.png", q: "shot=hero_left_space&step=30&w=1600&h=900&register=marketing&theme=dark" },
   { file: "../../docs/course/renders/title-16x9.png", q: "shot=hero_left_space&step=40&w=3840&h=2160&register=marketing" },

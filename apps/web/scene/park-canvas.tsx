@@ -2,7 +2,7 @@
 import { CameraControls, PerformanceMonitor, Sparkles } from "@react-three/drei";
 import { Bloom, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { SceneState } from "./encodings";
 import { colors, ParkScene, type Register } from "./park-scene";
@@ -28,14 +28,19 @@ export type ParkCanvasProps = {
   selected?: string; onSelect?: (id: string) => void; clock?: () => number; still?: boolean;
   controls?: RefObject<CameraControls | null>; onContextLost?: () => void; dpr?: [number, number];
   preserve?: boolean; background?: boolean; dark?: boolean; drift?: boolean; effects?: boolean;
+  /** extra scene content, e.g. labels pinned to assets */
+  children?: ReactNode; zoom?: number; ground?: boolean;
+  /** false: no orbit controls, the children drive the camera (the landing flight) */
+  freeCamera?: boolean;
 };
 
 export default function ParkCanvas({ plan, state, register, initialShot = "park", playing = false, selected, onSelect,
-  clock, still, controls, onContextLost, dpr = [1, 1.5], preserve = false, background = true, dark = false, drift = false, effects = true }: ParkCanvasProps) {
+  clock, still, controls, onContextLost, dpr = [1, 1.5], preserve = false, background = true, dark = false, drift = false, effects = true, children, zoom = 4, ground = true, freeCamera = true }: ParkCanvasProps) {
   const s = shot(initialShot);
   const c = colors(register, dark);
   const own = useRef<CameraControls | null>(null);
-  const [fx, setFx] = useState(effects);                 // dropped automatically if the frame rate falls
+  // dropped automatically if the frame rate falls; off on a transparent canvas, where post-processing loses the alpha
+  const [fx, setFx] = useState(effects && background);
   const strong = register === "marketing";
   const ref = controls ?? own;
   const lost = useRef(onContextLost);
@@ -43,7 +48,7 @@ export default function ParkCanvas({ plan, state, register, initialShot = "park"
   return (
     <Canvas shadows="percentage" dpr={dpr} frameloop={playing ? "always" : "demand"} orthographic={!!s.orthographic}
       // an orthographic shot is the flat isometric cutaway for explanatory slides
-      camera={s.orthographic ? { position: s.position, zoom: 4, near: -2000, far: 2000 }
+      camera={s.orthographic ? { position: s.position, zoom, near: -2000, far: 2000 }
         : { position: s.position, fov: s.fov, near: 1, far: 2000 }}
       gl={{ preserveDrawingBuffer: preserve, antialias: true, alpha: !background }}
       onCreated={({ gl }) => {
@@ -51,7 +56,8 @@ export default function ParkCanvas({ plan, state, register, initialShot = "park"
         gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost.current?.(); });
       }}>
       {background && <color attach="background" args={[c.sky]} />}
-      {background && <fog attach="fog" args={[c.sky, 260, 620]} />}
+      {/* depth haze at night only: in light mode it would wash the pale park into the sky */}
+      {background && dark && <fog attach="fog" args={[c.sky, 320, 700]} />}
       <PerformanceMonitor onDecline={() => setFx(false)} />
       <hemisphereLight args={[dark ? "#a5b4fc" : "#f8fafc", c.ground, dark ? 1.2 : 1.5]} />
       {dark && <directionalLight position={[-120, 60, -90]} intensity={0.8} color="#a78bfa" />}
@@ -59,7 +65,8 @@ export default function ParkCanvas({ plan, state, register, initialShot = "park"
         shadow-mapSize={[2048, 2048]} shadow-camera-left={-150} shadow-camera-right={150} shadow-camera-top={150}
         shadow-camera-bottom={-150} shadow-camera-far={500} />
       <ParkScene plan={plan} state={state} register={register} selected={selected} onSelect={onSelect} clock={clock}
-        still={still} dark={dark} />
+        still={still} dark={dark} ground={ground} />
+      {children}
       {fx && (
         <Sparkles count={strong ? 220 : 90} scale={[260, 60, 200]} position={[0, 30, 0]} size={dark ? 3 : 1.6}
           speed={still ? 0 : 0.25} opacity={dark ? 0.7 : 0.35} color={dark ? "#c9c3ff" : "#6d28d9"} />
@@ -72,13 +79,24 @@ export default function ParkCanvas({ plan, state, register, initialShot = "park"
           <Vignette darkness={dark ? 0.55 : 0.2} offset={0.3} />
         </EffectComposer>
       )}
-      <CameraControls ref={ref} makeDefault minDistance={20} maxDistance={420} minPolarAngle={0.2}
-        maxPolarAngle={Math.PI / 2.3} />
-      <InitialTarget target={s.target} controls={ref} position={s.position} />
-      {drift && <Drift controls={ref} />}
+      {freeCamera && (
+        <>
+          <CameraControls ref={ref} makeDefault minDistance={20} maxDistance={420} minPolarAngle={0.2}
+            maxPolarAngle={Math.PI / 2.3} />
+          <InitialTarget target={s.target} controls={ref} position={s.position} />
+          {drift && <Drift controls={ref} />}
+          {s.orthographic && <OrthoZoom controls={ref} zoom={zoom} />}
+        </>
+      )}
       <Ready />
     </Canvas>
   );
+}
+
+/** Keeps an orthographic shot's zoom in step with the size the page asks for (the hero fits the park to its stage). */
+function OrthoZoom({ controls, zoom }: { controls: RefObject<CameraControls | null>; zoom: number }) {
+  useEffect(() => { controls.current?.zoomTo(zoom, false); }, [controls, zoom]);
+  return null;
 }
 
 /** A slow camera drift for the landing hero: about one degree a second, never a spin. */

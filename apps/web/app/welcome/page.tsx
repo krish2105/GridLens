@@ -1,5 +1,6 @@
 import { BatteryCharging, ShieldCheck, Zap } from "lucide-react";
 import type { Metadata } from "next";
+import { HeroDiorama } from "@/components/hero-diorama";
 import { ScrollStory } from "@/components/scroll-story";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ const BENEFITS = [
 export default function WelcomePage() {
   return (
     <main id="main">
+      <HeroDiorama />
       <ScrollStory />
       <section className="mx-auto grid max-w-7xl gap-4 px-6 py-16 md:grid-cols-3">
         {BENEFITS.map((b) => (

@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useMemo } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { demoRun } from "@/scene/demo-run";
 import { encode } from "@/scene/encodings";
 import plan from "@/scene/siteplan.json";
@@ -22,11 +22,19 @@ function Still() {
     return encode(run[Math.min(Math.max(step, 0), run.length - 1)].record,
       { peakKw: 1000, tenantIds: SITE.tenants.map((t) => t.id) });
   }, [step]);
+  const transparent = q.get("bg") === "transparent";
+  // a transparent export: clear the page colour and the aurora, so the capture keeps the alpha channel
+  useEffect(() => {
+    if (!transparent) return;
+    document.documentElement.style.background = "transparent";
+    document.querySelector<HTMLElement>(".aurora")?.style.setProperty("display", "none");
+  }, [transparent]);
   if (!ENABLED) return <p className="p-6">The still export is available in development builds only.</p>;
   return (
     <div style={{ width: w, height: h }}>
       <ParkCanvas plan={SITE} state={state} register={register} initialShot={q.get("shot") ?? "park"} still preserve
-        clock={() => step} dpr={[1, 1]} background={q.get("bg") !== "transparent"} dark={q.get("theme") === "dark"} />
+        clock={() => step} dpr={[1, 1]} background={!transparent} dark={q.get("theme") === "dark"}
+        ground={q.get("ground") !== "slab"} zoom={Number(q.get("zoom") ?? 4)} />
     </div>
   );
 }
