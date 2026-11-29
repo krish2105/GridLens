@@ -4,10 +4,11 @@ import { expect, test } from "@playwright/test";
 //   STILLS=1 npx playwright test e2e/stills.spec.ts
 // Each file is "Concept render of a fictional park" and needs no AI-image label.
 const SHOTS = [
-  { file: "public/3d/hero-poster.png", q: "shot=hero_left_space&step=72&w=1600&h=900&register=marketing" },
+  { file: "public/3d/hero-poster.png", q: "shot=hero_left_space&step=30&w=1600&h=900&register=marketing" },
+  { file: "public/3d/hero-poster-dark.png", q: "shot=hero_left_space&step=30&w=1600&h=900&register=marketing&theme=dark" },
   { file: "../../docs/course/renders/title-16x9.png", q: "shot=hero_left_space&step=40&w=3840&h=2160&register=marketing" },
   { file: "../../docs/course/renders/cover-a4.png", q: "shot=cover_portrait&step=40&w=2480&h=3508&register=marketing" },
-  { file: "../../docs/course/renders/islanded-1430.png", q: "shot=park&step=58&w=1920&h=1080&register=operator" },
+  { file: "../../docs/course/renders/islanded-1430.png", q: "shot=park&step=58&w=1920&h=1080&register=operator&theme=dark" },
   { file: "../../docs/course/renders/isometric-cutaway.png", q: "shot=iso_overview&step=72&w=1920&h=1080&register=marketing&bg=transparent" },
 ];
 

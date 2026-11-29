@@ -12,10 +12,10 @@ export function Button({ variant = "primary", size = "md", busy, className, chil
       disabled={rest.disabled || busy}
       aria-busy={busy || undefined}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
         size === "sm" ? "h-8 px-3 text-sm" : "h-10 px-4 text-sm",
-        variant === "primary" && "bg-accent text-accent-ink hover:brightness-110",
-        variant === "outline" && "border border-line-strong bg-surface text-ink hover:bg-surface-2",
+        variant === "primary" && "bg-ink text-bg hover:opacity-90",
+        variant === "outline" && "border border-line-strong bg-transparent text-ink hover:bg-surface-2",
         variant === "ghost" && "text-ink hover:bg-surface-2",
         variant === "danger" && "border border-danger text-danger hover:bg-danger-soft",
         className,
@@ -32,7 +32,7 @@ export function Card({ className, children, as: As = "section", ...rest }: { cla
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{children}</p>;
+  return <p className="eyebrow">{children}</p>;
 }
 
 export function PageHeader({ eyebrow, title, children, actions }: { eyebrow: string; title: ReactNode; children?: ReactNode; actions?: ReactNode }) {
@@ -40,7 +40,7 @@ export function PageHeader({ eyebrow, title, children, actions }: { eyebrow: str
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-3xl">
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="display mt-1 text-3xl font-semibold leading-tight md:text-4xl">{title}</h1>
+        <h1 className="display mt-1 text-[clamp(28px,3.2vw,42px)] leading-[1.08]">{title}</h1>
         {children && <div className="mt-2 text-[15px] text-muted">{children}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

@@ -1,7 +1,8 @@
 "use client";
-import { CameraControls } from "@react-three/drei";
+import { CameraControls, PerformanceMonitor, Sparkles } from "@react-three/drei";
+import { Bloom, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { SceneState } from "./encodings";
 import { colors, ParkScene, type Register } from "./park-scene";
@@ -26,14 +27,16 @@ export type ParkCanvasProps = {
   plan: SitePlan; state: SceneState; register: Register; initialShot?: string; playing?: boolean;
   selected?: string; onSelect?: (id: string) => void; clock?: () => number; still?: boolean;
   controls?: RefObject<CameraControls | null>; onContextLost?: () => void; dpr?: [number, number];
-  preserve?: boolean; background?: boolean; dark?: boolean; drift?: boolean;
+  preserve?: boolean; background?: boolean; dark?: boolean; drift?: boolean; effects?: boolean;
 };
 
 export default function ParkCanvas({ plan, state, register, initialShot = "park", playing = false, selected, onSelect,
-  clock, still, controls, onContextLost, dpr = [1, 1.5], preserve = false, background = true, dark = false, drift = false }: ParkCanvasProps) {
+  clock, still, controls, onContextLost, dpr = [1, 1.5], preserve = false, background = true, dark = false, drift = false, effects = true }: ParkCanvasProps) {
   const s = shot(initialShot);
   const c = colors(register, dark);
   const own = useRef<CameraControls | null>(null);
+  const [fx, setFx] = useState(effects);                 // dropped automatically if the frame rate falls
+  const strong = register === "marketing";
   const ref = controls ?? own;
   const lost = useRef(onContextLost);
   useEffect(() => { lost.current = onContextLost; }, [onContextLost]);
@@ -48,12 +51,27 @@ export default function ParkCanvas({ plan, state, register, initialShot = "park"
         gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost.current?.(); });
       }}>
       {background && <color attach="background" args={[c.sky]} />}
-      <hemisphereLight args={["#f8fafc", c.ground, dark ? 1.0 : 1.5]} />
-      <directionalLight position={[80, 140, 60]} intensity={register === "marketing" ? 1.6 : 1.2} castShadow
+      {background && <fog attach="fog" args={[c.sky, 260, 620]} />}
+      <PerformanceMonitor onDecline={() => setFx(false)} />
+      <hemisphereLight args={[dark ? "#a5b4fc" : "#f8fafc", c.ground, dark ? 1.2 : 1.5]} />
+      {dark && <directionalLight position={[-120, 60, -90]} intensity={0.8} color="#a78bfa" />}
+      <directionalLight position={[80, 140, 60]} intensity={dark ? 1.1 : 1.4} castShadow
         shadow-mapSize={[2048, 2048]} shadow-camera-left={-150} shadow-camera-right={150} shadow-camera-top={150}
         shadow-camera-bottom={-150} shadow-camera-far={500} />
       <ParkScene plan={plan} state={state} register={register} selected={selected} onSelect={onSelect} clock={clock}
         still={still} dark={dark} />
+      {fx && (
+        <Sparkles count={strong ? 220 : 90} scale={[260, 60, 200]} position={[0, 30, 0]} size={dark ? 3 : 1.6}
+          speed={still ? 0 : 0.25} opacity={dark ? 0.7 : 0.35} color={dark ? "#c9c3ff" : "#6d28d9"} />
+      )}
+      {fx && (
+        <EffectComposer multisampling={4}>
+          <Bloom mipmapBlur intensity={dark ? (strong ? 1.5 : 1.1) : 0.3} luminanceThreshold={dark ? 0.3 : 0.85}
+            luminanceSmoothing={0.2} />
+          <Noise opacity={dark ? 0.03 : 0.02} premultiply />
+          <Vignette darkness={dark ? 0.55 : 0.2} offset={0.3} />
+        </EffectComposer>
+      )}
       <CameraControls ref={ref} makeDefault minDistance={20} maxDistance={420} minPolarAngle={0.2}
         maxPolarAngle={Math.PI / 2.3} />
       <InitialTarget target={s.target} controls={ref} position={s.position} />
