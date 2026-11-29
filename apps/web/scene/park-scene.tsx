@@ -8,23 +8,19 @@ import type { Box, SitePlan } from "./types";
 
 export type Register = "operator" | "marketing";
 
-/** Kept in step with app/globals.css: slate neutrals, teal only for selection (operator) or flows (marketing),
- *  amber only for warnings, red only for faults. */
+/** Kept in step with app/globals.css (aurora glass). Normal flows glow cyan; amber marks warnings and red marks faults,
+ *  and both glow brighter than the flows, so an alarm always stands out (ISA-101 still holds inside the glow). */
 export const PALETTE = {
-  operator: { ground: "#cbd5e1", road: "#94a3b8", building: "#e2e8f0", roof: "#94a3b8", flow: "#64748b",
-    select: "#0d9488", alert: "#f59e0b", fault: "#dc2626", pv: "#1e3a5f", container: "#f8fafc", sky: "#f1f5f9",
-    ghost: "#64748b" },
-  operatorDark: { ground: "#334155", road: "#1e293b", building: "#94a3b8", roof: "#64748b", flow: "#cbd5e1",
-    select: "#2dd4bf", alert: "#f59e0b", fault: "#f87171", pv: "#1e3a5f", container: "#e2e8f0", sky: "#0b1220",
-    ghost: "#cbd5e1" },
-  marketing: { ground: "#cbd5e1", road: "#475569", building: "#e2e8f0", roof: "#475569", flow: "#0d9488",
-    select: "#0d9488", alert: "#f59e0b", fault: "#dc2626", pv: "#1e3a5f", container: "#f8fafc", sky: "#e2e8f0",
-    ghost: "#475569" },
+  light: { ground: "#d9ddf0", road: "#b8bfdc", building: "#f6f7fd", roof: "#c6cbe4", flow: "#0e7490", select: "#6d28d9",
+    alert: "#f59e0b", fault: "#e11d48", pv: "#1f2b63", container: "#ffffff", sky: "#eef0fb", ghost: "#6d28d9",
+    window: "#e0f7ff", glow: 0.45 },
+  dark: { ground: "#0e1328", road: "#1a2042", building: "#343c6e", roof: "#454e8a", flow: "#67e8f9", select: "#a78bfa",
+    alert: "#fbbf24", fault: "#fb7185", pv: "#1c2c74", container: "#e8ecff", sky: "#070912", ghost: "#a78bfa",
+    window: "#67e8f9", glow: 1.6 },
 } as const;
 export type Colors = (typeof PALETTE)[keyof typeof PALETTE];
-/** The operator register follows the app's light or dark theme; the marketing register is always light. */
-export const colors = (register: Register, dark = false): Colors =>
-  register === "operator" && dark ? PALETTE.operatorDark : PALETTE[register];
+/** Colours follow the app's light or dark theme; the register only changes how strong the effects are. */
+export const colors = (_register: Register, dark = false): Colors => (dark ? PALETTE.dark : PALETTE.light);
 
 type Pt = [number, number];
 const centre = (b: Box): Pt => [b.x, b.z];
@@ -99,8 +95,9 @@ function SolarRoof({ id, b, color }: { id: string; b: Box; color: string }) {
 
 /** Particles along a cable. Their position is a pure function of the playhead (clock), never of frame time, so a
  *  still or a video frame at a given step always looks the same. Under reduced motion: one static arrow. */
-function FlowLine({ id, path, flow, color, clock, still }: {
-  id: string; path: THREE.CurvePath<THREE.Vector3>; flow: Flow; color: string; clock?: () => number; still?: boolean;
+function FlowLine({ id, path, flow, color, fault, glow, clock, still }: {
+  id: string; path: THREE.CurvePath<THREE.Vector3>; flow: Flow; color: string; fault: string; glow: number;
+  clock?: () => number; still?: boolean;
 }) {
   const tube = useMemo(() => new THREE.TubeGeometry(path, 32, 0.12 + 0.35 * flow.width, 6, false), [path, flow.width]);
   const count = flow.density > 0 ? Math.max(2, Math.round(4 + 10 * flow.density)) : 0;
@@ -121,16 +118,18 @@ function FlowLine({ id, path, flow, color, clock, still }: {
   const mid = path.getPointAt(0.5), ahead = path.getPointAt(flow.direction < 0 ? 0.45 : 0.55);
   const look = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0),
     ahead.clone().sub(mid).normalize()), [mid, ahead]);
-  const tint = flow.abnormal ? PALETTE.operator.fault : color;   // red marks only an abnormal cable
+  const tint = flow.abnormal ? fault : color;            // red marks only an abnormal cable, and glows brightest
   return (
     <group name={`flow-${id}`}>
       <mesh geometry={tube}>
-        <meshStandardMaterial color={tint} roughness={0.6} transparent opacity={flow.density > 0 ? 0.9 : 0.35} />
+        <meshStandardMaterial color={tint} emissive={tint} roughness={0.5} transparent
+          emissiveIntensity={(flow.abnormal ? 2.2 : flow.density > 0 ? 1 : 0.15) * glow}
+          opacity={flow.density > 0 || flow.abnormal ? 0.95 : 0.3} />
       </mesh>
       {count > 0 && !still && (
         <instancedMesh ref={dots} args={[undefined, undefined, count]}>
           <sphereGeometry args={[0.35 + 0.4 * flow.width, 10, 8]} />
-          <meshBasicMaterial color={tint} />
+          <meshBasicMaterial color={tint} toneMapped={false} />
         </instancedMesh>
       )}
       {count > 0 && still && (
@@ -178,13 +177,13 @@ export function ParkScene({ plan, state, register, selected, onSelect, clock, st
             {/* windows glow while the building is supplied; dark in a blackout or when shed */}
             {!shed && <mesh name={`${t.id}-windows`} position={[0, b.h * 0.55, b.d / 2 + 0.05]}>
               <planeGeometry args={[b.w * 0.8, b.h * 0.18]} />
-              <meshStandardMaterial color={lit && !shed ? "#f8fafc" : "#1e293b"}
-                emissive={lit && !shed ? "#cbd5e1" : "#000000"} emissiveIntensity={lit && !shed ? 0.25 : 0} />
+              <meshStandardMaterial color={lit && !shed ? c.window : "#1e293b"}
+                emissive={lit && !shed ? c.window : "#000000"} emissiveIntensity={lit && !shed ? 0.6 * c.glow : 0} />
             </mesh>}
             {shed && (
               <mesh name={`${t.id}-shed-marker`} position={[0, b.h + 5, 0]} rotation-x={Math.PI}>
                 <coneGeometry args={[2, 4, 4]} />
-                <meshBasicMaterial color={c.alert} />
+                <meshBasicMaterial color={c.alert} toneMapped={false} />
               </mesh>
             )}
           </Block>
@@ -200,27 +199,27 @@ export function ParkScene({ plan, state, register, selected, onSelect, clock, st
         <mesh name="soc-fill" position={[-plan.battery.box.w * 0.45 * (1 - state.soc), plan.battery.box.h / 2,
           plan.battery.box.d / 2 + 0.07]}>
           <planeGeometry args={[Math.max(plan.battery.box.w * 0.9 * state.soc, 0.01), 0.5]} />
-          <meshBasicMaterial color={state.socLow ? c.alert : c.select} />
+          <meshBasicMaterial color={state.socLow ? c.alert : c.flow} toneMapped={false} />
         </mesh>
       </Block>
 
       {plan.gensets.map((g, i) => {
         const running = i < state.gensetsRunning;
         return (
-          <Block key={g.id} name={g.id} b={g.box} color={tint(g.id, "#475569")} running={running} onSelect={onSelect}>
+          <Block key={g.id} name={g.id} b={g.box} color={tint(g.id, c.roof)} running={running} onSelect={onSelect}>
             <mesh name={`${g.id}-stack`} position={[g.box.w / 2 - 0.6, g.box.h + 1.2, 0]} castShadow>
               <cylinderGeometry args={[0.18, 0.22, 2.4, 12]} />
               <meshStandardMaterial color="#9ca3af" metalness={0.6} roughness={0.4} />
             </mesh>
             <mesh name={`${g.id}-status`} position={[-g.box.w / 2 + 0.6, g.box.h + 0.2, 0]}>
               <sphereGeometry args={[0.25, 12, 8]} />
-              <meshBasicMaterial color={running ? c.alert : "#334155"} />
+              <meshBasicMaterial color={running ? c.alert : "#334155"} toneMapped={false} />
             </mesh>
           </Block>
         );
       })}
 
-      <Block name={plan.substation.id} b={{ ...plan.substation.box, h: 0.4 }} color={tint(plan.substation.id, "#64748b")}
+      <Block name={plan.substation.id} b={{ ...plan.substation.box, h: 0.4 }} color={tint(plan.substation.id, c.road)}
         onSelect={onSelect}>
         {[-6, 0, 6].map((x) => (
           <mesh key={x} name={`${plan.substation.id}-tower`} position={[x, plan.substation.box.h / 2 + 0.4, -4]} castShadow>
@@ -230,7 +229,8 @@ export function ParkScene({ plan, state, register, selected, onSelect, clock, st
         ))}
         <mesh name={`${plan.substation.id}-transformer`} position={[0, 1.6, 3]} castShadow>
           <boxGeometry args={[4, 2.4, 3]} />
-          <meshStandardMaterial color={state.islanded ? c.fault : "#94a3b8"} roughness={0.6} />
+          <meshStandardMaterial color={state.islanded ? c.fault : c.roof} roughness={0.6}
+            emissive={state.islanded ? c.fault : "#000000"} emissiveIntensity={state.islanded ? 1.5 * c.glow : 0} />
         </mesh>
       </Block>
 
@@ -238,8 +238,8 @@ export function ParkScene({ plan, state, register, selected, onSelect, clock, st
 
       {plan.cables.map((k) => {
         const f = state.flows.find((x) => x.id === k.id);
-        return f ? <FlowLine key={k.id} id={k.id} path={paths[k.id]} flow={f} color={c.flow} clock={clock}
-          still={still} /> : null;
+        return f ? <FlowLine key={k.id} id={k.id} path={paths[k.id]} flow={f} color={c.flow} fault={c.fault} glow={c.glow}
+          clock={clock} still={still} /> : null;
       })}
     </group>
   );

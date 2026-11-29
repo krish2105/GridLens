@@ -25,19 +25,40 @@ const THEMES = [
 ] as const;
 
 const noop = () => () => {};
-function ThemeSwitch() {
+type DocWithVT = Document & { startViewTransition?: (cb: () => void) => unknown };
+
+/** Light / dark / system, with a sliding thumb and a lens reveal from the pressed button (RetentionLens). The reveal is
+ *  skipped under reduced motion and in browsers without view transitions. */
+export function ThemeSwitch() {
   const { theme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(noop, () => true, () => false);
+  // the server cannot know the theme: place the thumb only after mount, so the first render matches (no hydration error)
+  const at = mounted ? Math.max(0, THEMES.findIndex((t) => t.key === theme)) : 0;
+  const pick = (key: string, e: React.MouseEvent<HTMLButtonElement>) => {
+    const doc = document as DocWithVT;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!doc.startViewTransition || still) { setTheme(key); return; }
+    const r = e.currentTarget.getBoundingClientRect();
+    document.documentElement.style.setProperty("--vt-x", `${r.left + r.width / 2}px`);
+    document.documentElement.style.setProperty("--vt-y", `${r.top + r.height / 2}px`);
+    doc.startViewTransition(() => setTheme(key));
+  };
   return (
-    <div role="radiogroup" aria-label="Theme" className="flex rounded-lg border border-line p-0.5">
-      {THEMES.map((t) => (
-        <button key={t.key} role="radio" aria-checked={mounted && theme === t.key} aria-label={t.label} title={t.label}
-          onClick={() => setTheme(t.key)}
-          className={clsx("grid size-8 place-items-center rounded-md",
-            mounted && theme === t.key ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface-2")}>
-          <t.icon className="size-4" aria-hidden />
-        </button>
-      ))}
+    <div role="radiogroup" aria-label="Theme"
+      className="relative isolate grid grid-cols-3 rounded-full border border-line bg-surface-2 p-1">
+      <span aria-hidden className={clsx("absolute inset-y-1 left-1 -z-10 w-[calc((100%-8px)/3)] rounded-full bg-ink shadow",
+        "transition-transform duration-[420ms] [transition-timing-function:cubic-bezier(.34,1.36,.44,1)]", !mounted && "opacity-0")}
+        style={{ transform: `translateX(${at * 100}%)` }} />
+      {THEMES.map((t) => {
+        const on = mounted && theme === t.key;
+        return (
+          <button key={t.key} role="radio" aria-checked={on} aria-label={t.label} title={t.label}
+            onClick={(e) => pick(t.key, e)}
+            className={clsx("grid h-8 place-items-center rounded-full transition-colors", on ? "text-bg" : "text-muted hover:text-ink")}>
+            <t.icon className={clsx("size-4 transition-transform duration-500", on && "-rotate-12 scale-110")} aria-hidden />
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -56,25 +77,28 @@ export function Shell({ children }: { children: ReactNode }) {
     try { await post("/api/auth/logout", {}); } finally { window.location.assign("/login"); } // eslint-disable-line @next/next/no-location-assign-relative-destination
   };
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[220px_1fr]">
-      <aside className="border-b border-line bg-surface md:sticky md:top-0 md:h-screen md:border-b-0 md:border-r">
+    <div className="min-h-screen gap-4 p-3 md:grid md:grid-cols-[236px_1fr] md:p-4">
+      <aside className="card flex flex-col md:sticky md:top-4 md:h-[calc(100vh-32px)]">
         <div className="flex items-center justify-between gap-2 p-4">
-          <Link href="/" className="display text-lg font-semibold">Grid<span className="text-accent">Lens</span></Link>
-          <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">demo</span>
+          <Link href="/" className="flex items-center gap-2.5">
+            <span aria-hidden className="size-8 rounded-[10px] bg-[conic-gradient(from_200deg,var(--accent),var(--violet),var(--magenta),var(--accent))] shadow-[0_0_18px_-4px_var(--accent)]" />
+            <span><strong className="display block text-[17px] leading-tight">GridLens</strong>
+              <small className="num text-[11px] text-muted">Park demo</small></span>
+          </Link>
         </div>
         <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:overflow-visible">
           {NAV.map((n) => {
             const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
             return (
               <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
-                className={clsx("flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm",
-                  active ? "bg-accent-soft font-semibold text-accent" : "text-ink hover:bg-surface-2")}>
+                className={clsx("flex min-h-10 shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                  active ? "bg-surface-2 text-ink shadow-[inset_3px_0_0_var(--accent)]" : "text-muted hover:bg-surface-2 hover:text-ink")}>
                 <n.icon className="size-4" aria-hidden /> {n.label}
               </Link>
             );
           })}
         </nav>
-        <div className="hidden space-y-3 p-4 md:block">
+        <div className="mt-auto hidden space-y-3 border-t border-line p-4 md:block">
           <ThemeSwitch />
           {me.data && (
             <div className="text-xs text-muted">
@@ -88,7 +112,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="min-w-0">
         <SafeBoundary name="connection status"><ConnectionBanner waking={me.isPending} /></SafeBoundary>
-        <main id="main" className="mx-auto max-w-7xl p-4 md:p-8">{children}</main>
+        <main id="main" className="mx-auto max-w-7xl px-1 py-4 md:px-4">{children}</main>
       </div>
     </div>
   );
