@@ -30,10 +30,12 @@ export type ParkCanvasProps = {
   preserve?: boolean; background?: boolean; dark?: boolean; drift?: boolean; effects?: boolean;
   /** extra scene content, e.g. labels pinned to assets */
   children?: ReactNode; zoom?: number; ground?: boolean;
+  /** false: no orbit controls, the children drive the camera (the landing flight) */
+  freeCamera?: boolean;
 };
 
 export default function ParkCanvas({ plan, state, register, initialShot = "park", playing = false, selected, onSelect,
-  clock, still, controls, onContextLost, dpr = [1, 1.5], preserve = false, background = true, dark = false, drift = false, effects = true, children, zoom = 4, ground = true }: ParkCanvasProps) {
+  clock, still, controls, onContextLost, dpr = [1, 1.5], preserve = false, background = true, dark = false, drift = false, effects = true, children, zoom = 4, ground = true, freeCamera = true }: ParkCanvasProps) {
   const s = shot(initialShot);
   const c = colors(register, dark);
   const own = useRef<CameraControls | null>(null);
@@ -77,11 +79,15 @@ export default function ParkCanvas({ plan, state, register, initialShot = "park"
           <Vignette darkness={dark ? 0.55 : 0.2} offset={0.3} />
         </EffectComposer>
       )}
-      <CameraControls ref={ref} makeDefault minDistance={20} maxDistance={420} minPolarAngle={0.2}
-        maxPolarAngle={Math.PI / 2.3} />
-      <InitialTarget target={s.target} controls={ref} position={s.position} />
-      {drift && <Drift controls={ref} />}
-      {s.orthographic && <OrthoZoom controls={ref} zoom={zoom} />}
+      {freeCamera && (
+        <>
+          <CameraControls ref={ref} makeDefault minDistance={20} maxDistance={420} minPolarAngle={0.2}
+            maxPolarAngle={Math.PI / 2.3} />
+          <InitialTarget target={s.target} controls={ref} position={s.position} />
+          {drift && <Drift controls={ref} />}
+          {s.orthographic && <OrthoZoom controls={ref} zoom={zoom} />}
+        </>
+      )}
       <Ready />
     </Canvas>
   );

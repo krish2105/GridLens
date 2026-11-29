@@ -1,11 +1,10 @@
 "use client";
-import type { CameraControls } from "@react-three/drei";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { demoRun } from "@/scene/demo-run";
 import { encode } from "@/scene/encodings";
-import { shot } from "@/scene/park-canvas";
+import { FlightRig } from "@/scene/flight";
 import { sample } from "@/scene/playhead";
 import { useCan3D } from "@/scene/scene-loader";
 import plan from "@/scene/siteplan.json";
@@ -31,14 +30,14 @@ const CHAPTERS = [
 const lerp = (a: number, b: number, f: number) => a + (b - a) * f;
 const ease = (f: number) => f * f * (3 - 2 * f);
 
-/** Landing story (Plan 8 Task 7, scroll variant): the 3D park stays pinned while the page scrolls, scrolling moves the
- *  playhead through the synthetic demo day and the camera between shots. Text stays in the page, so it reads and
+/** Landing story (Plan 8 Task 7, scroll variant): the 3D park stays pinned while the page scrolls; scrolling moves the
+ *  playhead through the synthetic demo day and flies the camera through the park along one smooth path (scene/flight). Text stays in the page, so it reads and
  *  navigates normally; under reduced motion or without WebGL the poster replaces the 3D view. */
 export function ScrollStory() {
   const { ok } = useCan3D();
   const { resolvedTheme } = useTheme();
   const wrap = useRef<HTMLDivElement>(null);
-  const controls = useRef<CameraControls | null>(null);
+  const flight = useRef(0);                                // 0..1 along the camera path, read every frame
   const [progress, setProgress] = useState(0);              // 0..CHAPTERS.length-1
   const [near, setNear] = useState(false);                  // mount the 3D only when the story is near the screen
   const steps = useMemo(() => demoRun(), []);
@@ -59,6 +58,7 @@ export function ScrollStory() {
       if (!el) return;
       const span = el.offsetHeight - window.innerHeight;
       const f = span > 0 ? Math.min(Math.max(-el.getBoundingClientRect().top / span, 0), 1) : 0;
+      flight.current = f;
       setProgress(f * (CHAPTERS.length - 1));
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
@@ -70,19 +70,9 @@ export function ScrollStory() {
 
   const i = Math.min(Math.floor(progress), CHAPTERS.length - 2);
   const f = ease(progress - i);
-  const a = CHAPTERS[i], b = CHAPTERS[i + 1];
+  const a = CHAPTERS[i], b = CHAPTERS[i + 1];   // the playhead moves through the day with the scroll
   const t = lerp(a.t, b.t, f);
   const state = useMemo(() => encode(sample(steps, t), { peakKw: 1000, tenantIds: TENANTS }), [steps, t]);
-
-  // the camera follows the scroll between the two chapters' shots
-  useEffect(() => {
-    const c = controls.current;
-    if (!c) return;
-    const sa = shot(a.shot), sb = shot(b.shot);
-    const p = sa.position.map((v, k) => lerp(v, sb.position[k], f)) as [number, number, number];
-    const q = sa.target.map((v, k) => lerp(v, sb.target[k], f)) as [number, number, number];
-    c.setLookAt(...p, ...q, false);
-  }, [a.shot, b.shot, f]);
 
   return (
     <div ref={wrap} className="relative" style={{ height: ok ? `${CHAPTERS.length * 100}vh` : undefined }}>
@@ -95,8 +85,10 @@ export function ScrollStory() {
           className="absolute inset-0 hidden size-full object-cover object-right dark:block" />
         {ok && near && (
           <div className="absolute inset-0 animate-[fade_1.2s_ease-out]">
-            <ParkCanvas plan={SITE} state={state} register="marketing" initialShot="pv" playing
-              clock={() => t} controls={controls} dark={resolvedTheme === "dark"} />
+            <ParkCanvas plan={SITE} state={state} register="marketing" initialShot="pv" playing freeCamera={false}
+              clock={() => t} dark={resolvedTheme === "dark"}>
+              <FlightRig progress={flight} />
+            </ParkCanvas>
           </div>
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg via-bg/70 to-transparent md:via-bg/40" />
